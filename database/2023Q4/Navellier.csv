@@ -16,7 +16,7 @@ CUSIP,Ticker,Company,Shares,Delta_Shares,Value,Delta_Value,Delta,Portfolio%
 806857108,SLB,Schlumberger N.V.,43846,43846,2.28M,2.28M,NEW,0.34%
 38267D109,GSHD,"Goosehead Insurance, Inc. Class A",29106,29106,2.21M,2.21M,NEW,0.33%
 553530106,MSM,"MSC Industrial Direct Co., Inc. Class A",17682,17682,1.79M,1.79M,NEW,0.27%
-86800U104,SUPER,"Super Micro Computer, Inc.",40505,6222,11.51M,1.77M,+18.1%,1.7%
+86800U104,SMCI,"Super Micro Computer, Inc.",40505,6222,11.51M,1.77M,+18.1%,1.7%
 17275R102,CSCO,"Cisco Systems, Inc.",40838,34627,2.06M,1.75M,+557.5%,0.31%
 64110W102,NTES,Netease Inc Sponsored ADR,16220,16220,1.51M,1.51M,NEW,0.23%
 693718108,PCAR,PACCAR Inc,84090,15354,8.21M,1.5M,+22.3%,1.2%
