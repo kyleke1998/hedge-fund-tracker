@@ -1,0 +1,569 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>13F Copy-Trade Scorecard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#F4F6F8; --surface:#FFFFFF; --sunken:#EDF1F4;
+  --ink:#0E1620; --ink-2:#4B5765; --ink-3:#7C8996;
+  --rule:#DFE5EA; --rule-2:#EDF1F4;
+  --beat:#0A6FA0; --trail:#C2683A;
+  --beat-soft:#E4EEF5; --trail-soft:#F7EAE2;
+  --bench:#0E1620;
+  --shadow:0 1px 2px rgba(14,22,32,.06),0 8px 24px -16px rgba(14,22,32,.28);
+  --display:'Archivo',system-ui,sans-serif;
+  --prose:'Newsreader',Georgia,serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#101519; --surface:#171D23; --sunken:#1D242B;
+    --ink:#E7EDF2; --ink-2:#A2AFBB; --ink-3:#74828F;
+    --rule:#28313A; --rule-2:#1F272E;
+    --beat:#2E92C4; --trail:#D2794A;
+    --beat-soft:#16303E; --trail-soft:#33231A;
+    --bench:#E7EDF2;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#101519; --surface:#171D23; --sunken:#1D242B;
+  --ink:#E7EDF2; --ink-2:#A2AFBB; --ink-3:#74828F;
+  --rule:#28313A; --rule-2:#1F272E;
+  --beat:#2E92C4; --trail:#D2794A;
+  --beat-soft:#16303E; --trail-soft:#33231A;
+  --bench:#E7EDF2;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:var(--display);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,64px) clamp(16px,4vw,40px) 96px;
+  display:flex;flex-direction:column;gap:clamp(32px,4vw,52px)}
+.eyebrow{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-3)}
+h1{font-size:clamp(34px,5.6vw,58px);line-height:1.02;letter-spacing:-.032em;font-weight:700;
+  margin:14px 0 0;text-wrap:balance;max-width:16ch}
+.thesis{font-family:var(--prose);font-size:clamp(17px,2.1vw,21px);line-height:1.5;
+  color:var(--ink-2);margin:18px 0 0;max-width:60ch}
+.thesis strong{color:var(--ink);font-weight:500}
+.runmeta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;
+  font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+.runmeta b{color:var(--ink-2);font-weight:500}
+
+/* verdict tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(214px,1fr));gap:1px;
+  background:var(--rule);border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.tile{background:var(--surface);padding:20px 20px 18px;display:flex;flex-direction:column;gap:9px}
+.tile .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--ink-3);min-height:2.2em}
+.tile .val{font-family:var(--mono);font-size:32px;font-weight:600;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;line-height:1}
+.tile .ref{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);
+  font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
+.swatch{width:8px;height:8px;border-radius:50%;flex:none}
+
+/* section head */
+.sec{display:flex;flex-direction:column;gap:18px}
+.sechead{display:flex;flex-direction:column;gap:6px;border-top:2px solid var(--ink);padding-top:12px}
+h2{font-size:20px;font-weight:600;letter-spacing:-.015em;margin:0}
+.sechead p{margin:0;font-family:var(--prose);color:var(--ink-2);font-size:15.5px;max-width:70ch}
+
+/* charts */
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:16px 16px 10px;
+  box-shadow:var(--shadow)}
+.ptitle{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink-2);margin-bottom:2px}
+.psub{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-bottom:10px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.gridline{stroke:var(--rule-2);stroke-width:1}
+.axis{stroke:var(--rule);stroke-width:1}
+.tick{font-family:var(--mono);font-size:9.5px;fill:var(--ink-3)}
+.axlabel{font-family:var(--mono);font-size:10px;fill:var(--ink-3);letter-spacing:.06em;
+  text-transform:uppercase}
+.dot{stroke:var(--surface);stroke-width:1.5;cursor:pointer}
+.dot:hover{stroke:var(--ink);stroke-width:2}
+.benchmark{fill:none;stroke:var(--bench);stroke-width:2}
+.benchlab{font-family:var(--mono);font-size:10px;font-weight:600;fill:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 2px 4px;
+  font-family:var(--mono);font-size:11px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=search]{font-family:var(--mono);font-size:12.5px;padding:8px 11px;border-radius:3px;
+  border:1px solid var(--rule);background:var(--surface);color:var(--ink);min-width:210px}
+input[type=search]:focus-visible,button:focus-visible,th:focus-visible{outline:2px solid var(--beat);
+  outline-offset:2px}
+.toggle{font-family:var(--mono);font-size:11.5px;padding:8px 12px;border-radius:3px;
+  border:1px solid var(--rule);background:var(--surface);color:var(--ink-2);cursor:pointer;
+  letter-spacing:.04em}
+.toggle[aria-pressed=true]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.count{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto}
+
+/* table */
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:3px;
+  box-shadow:var(--shadow);max-height:660px;overflow-y:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:940px}
+th{position:sticky;top:0;z-index:2;background:var(--surface);font-family:var(--mono);font-size:10px;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:500;text-align:right;
+  padding:11px 11px 9px;border-bottom:1px solid var(--rule);cursor:pointer;white-space:nowrap;
+  user-select:none}
+th:first-child{text-align:left}
+th:hover{color:var(--ink)}
+th[aria-sort] {color:var(--ink)}
+th .arr{opacity:.45;font-size:9px}
+td{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right;
+  padding:8px 11px;border-bottom:1px solid var(--rule-2);white-space:nowrap;color:var(--ink-2)}
+td:first-child{text-align:left;font-family:var(--display);font-size:13.5px;font-weight:500;
+  color:var(--ink);position:sticky;left:0;background:var(--surface)}
+tbody tr:hover td{background:var(--sunken)}
+tbody tr:hover td:first-child{background:var(--sunken)}
+.chip{display:inline-block;padding:2px 7px;border-radius:2px;font-size:11.5px;font-weight:500}
+.chip.up{background:var(--beat-soft);color:var(--beat)}
+.chip.dn{background:var(--trail-soft);color:var(--trail)}
+.flag{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-left:6px;
+  border:1px solid var(--rule);padding:1px 4px;border-radius:2px}
+
+/* prose */
+.prose{columns:2;column-gap:44px;font-family:var(--prose);font-size:15.5px;line-height:1.62;
+  color:var(--ink-2)}
+.prose h3{font-family:var(--display);font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink);margin:0 0 8px;break-after:avoid}
+.prose p{margin:0 0 15px;break-inside:avoid}
+.prose strong{color:var(--ink);font-weight:500}
+.prose .block{break-inside:avoid;margin-bottom:22px}
+@media(max-width:720px){.prose{columns:1}}
+
+
+/* survey comparison */
+.hh{display:grid;grid-template-columns:1fr auto auto;gap:0 26px;background:var(--surface);
+  border:1px solid var(--rule);border-radius:3px;padding:18px 20px;box-shadow:var(--shadow);
+  align-items:baseline}
+.hh .hlab{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-3);padding:6px 0}
+.hh .hv{font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums;text-align:right;
+  padding:6px 0;color:var(--ink-2)}
+.hh .hv.mine{color:var(--beat);font-weight:600}
+.hh .hrow{display:contents}
+.hh .hrow>*{border-bottom:1px solid var(--rule-2)}
+.hh .hhead{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink);text-align:right;padding-bottom:8px;font-weight:600}
+.hh .hhead.l{text-align:left}
+.hnote{font-family:var(--prose);font-size:14.5px;color:var(--ink-2);margin:12px 2px 0;max-width:78ch}
+.repl{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:2px;white-space:nowrap}
+.repl.yes{background:var(--beat-soft);color:var(--beat)}
+.repl.partial{background:var(--sunken);color:var(--ink-2)}
+.repl.no{background:var(--trail-soft);color:var(--trail)}
+td.reason{font-family:var(--display);font-size:11.5px;color:var(--ink-3);text-align:left;
+  white-space:normal;min-width:210px}
+tr.benchrow td{background:var(--sunken);font-weight:500}
+tr.benchrow td:first-child{background:var(--sunken)}
+
+/* tooltip */
+#tip{position:fixed;pointer-events:none;opacity:0;transition:opacity .1s;z-index:50;
+  background:var(--ink);color:var(--ground);font-family:var(--mono);font-size:11px;
+  padding:8px 10px;border-radius:3px;line-height:1.5;white-space:nowrap;
+  box-shadow:0 6px 20px -6px rgba(0,0,0,.5)}
+#tip b{font-size:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">13F replication study · 2022 – 2026</div>
+  <h1>The 13F Copy-Trade Scorecard</h1>
+  <p class="thesis">If you had bought each hedge fund's disclosed US equity book the morning after
+  its 13F hit EDGAR, and rebalanced every quarter on the same rule, you would have beaten QQQ
+  <strong>81% of the time on return</strong> — and been paid for it in risk-adjusted terms only
+  <strong>58% of the time</strong>. Five in six replicas got there through a
+  <strong>deeper drawdown</strong> than the index — and set against the ten funds in the 2026
+  <em>Global Investment Report</em> survey, that is exactly the trade being made:
+  <strong>more return, far more pain</strong>.</p>
+  <div class="runmeta">
+    <span><b>159</b> funds</span>
+    <span><b>18</b> quarters</span>
+    <span><b>6,542</b> priced tickers</span>
+    <span>total-return prices</span>
+    <span>entry <b>T+1</b> after each filing</span>
+    <span>through <b>9 Oct 2026</b></span>
+    <span>vs <b>2026 survey</b> top 10</span>
+  </div>
+</header>
+
+<section class="sec">
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section class="sec">
+  <div class="sechead">
+    <h2>Return bought with risk</h2>
+    <p>Each dot is one fund's replica. Colour marks whether it beat QQQ measured over
+    <em>its own</em> holding window, so late-starting funds are judged fairly. The black cross is
+    QQQ over the full common window — a reference point, not every fund's benchmark.</p>
+  </div>
+  <div class="charts">
+    <div class="panel">
+      <div class="ptitle">Return vs volatility</div>
+      <div class="psub">annualised · 159 replicas</div>
+      <svg id="c1" viewBox="0 0 460 330" role="img" aria-label="Scatter of CAGR against annualised volatility"></svg>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Return vs deepest drawdown</div>
+      <div class="psub">peak-to-trough on the daily curve</div>
+      <svg id="c2" viewBox="0 0 460 330" role="img" aria-label="Scatter of CAGR against maximum drawdown"></svg>
+    </div>
+  </div>
+  <div class="legend">
+    <span><i class="swatch" style="background:var(--beat)"></i>Beat its own QQQ window</span>
+    <span><i class="swatch" style="background:var(--trail)"></i>Trailed QQQ</span>
+    <span><svg width="13" height="13" style="overflow:visible"><path d="M2 6.5h9M6.5 2v9" class="benchmark"/></svg>QQQ, full window</span>
+  </div>
+</section>
+
+
+<section class="sec">
+  <div class="sechead">
+    <h2>Against the 2026 survey's top ten</h2>
+    <p>The <em>Global Investment Report</em> 2026 survey ranks the most consistently performing
+    hedge funds by trailing five-year net returns. Those are <strong>real fund returns, net of
+    fees, from whole portfolios</strong>. The replicas here are gross, long-only, and built from
+    public filings — so the two are set side by side on the one window they share exactly,
+    <strong>the three years to end-2025</strong>, and read for shape rather than for a winner.</p>
+  </div>
+
+  <div class="hh" id="hh"></div>
+  <p class="hnote">Peconic Partners is the only fund in the survey this study already tracks, which
+  makes it the single true like-for-like. Copying its 13F beat the fund itself by roughly 18 points
+  a year — the long book without the shorts that hedged it, and without the fees. It also drew
+  down harder. That gap is the whole argument in miniature: a copy-trade is not the fund.</p>
+
+  <div class="charts" style="grid-template-columns:1fr">
+    <div class="panel">
+      <div class="ptitle">Where the return came from</div>
+      <div class="psub">3-year annualised return to end-2025 · against worst drawdown</div>
+      <svg id="c3" viewBox="0 0 900 400" role="img" aria-label="Return against drawdown for replicas and survey funds"></svg>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--beat)"></i>13F copy-trade replica (gross, long-only)</span>
+        <span><svg width="13" height="13" style="overflow:visible"><path d="M6.5 1.5l5 5-5 5-5-5z" fill="var(--trail)"/></svg>Survey fund (net, full portfolio)</span>
+        <span><svg width="13" height="13" style="overflow:visible"><path d="M2 6.5h9M6.5 2v9" class="benchmark"/></svg>Index</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tablewrap" style="max-height:none">
+    <table id="stbl">
+      <thead><tr>
+        <th style="text-align:left">Rank &amp; fund</th><th>Strategy</th><th>2023</th><th>2024</th>
+        <th>2025</th><th>1Q26</th><th>3Y ann.</th><th>5Y ann.</th><th>Worst DD 5y</th>
+        <th>Sharpe 5y</th><th>Corr S&amp;P</th><th style="text-align:left">13F copy-trade?</th>
+      </tr></thead>
+      <tbody id="stbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sechead">
+    <h2>Every fund, ranked</h2>
+    <p>Sort any column. Sharpe and Sortino are annualised against the 13-week T-bill;
+    excess is CAGR minus QQQ over that fund's own window.</p>
+  </div>
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search fund…" aria-label="Search funds">
+    <button class="toggle" id="tReliable" aria-pressed="true">Reliable only</button>
+    <button class="toggle" id="tFull" aria-pressed="false">Full history only</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="tablewrap">
+    <table id="tbl">
+      <thead><tr id="hrow"></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sechead"><h2>How this was built, and what it cannot tell you</h2></div>
+  <div class="prose">
+    <div class="block">
+      <h3>The rule</h3>
+      <p>For each fund and each quarter, the replica buys every US-listed position in that 13F,
+      weighted by the dollar value the fund disclosed, at the close of the <strong>first session
+      after the filing date</strong> — the actual date on EDGAR, not a 45-day approximation.
+      It holds until that fund's next filing, then rebalances. Weights come from filed values,
+      never share counts, which makes the replication immune to the split and denomination
+      artefacts in the raw filings.</p>
+    </div>
+    <div class="block">
+      <h3>Prices</h3>
+      <p>Daily closes adjusted for <strong>both splits and dividends</strong>, so distributions are
+      reinvested on the fund side and the benchmark side alike. This matters: the price-only series
+      understates a dividend-paying value book by far more than it understates QQQ, which would have
+      biased exactly the comparison being made here.</p>
+    </div>
+    <div class="block">
+      <h3>What a 13F is not</h3>
+      <p>It shows US long equity only — <strong>no shorts, no derivatives, no foreign listings,
+      no cash</strong>. So these replicas are 100% long, fully invested portfolios, which is not
+      how any of these funds are actually exposed. A fund that runs a 50% net book appears here at
+      twice its real risk. These are the statistics of <em>the copy-trade</em>, not of the fund.</p>
+    </div>
+    <div class="block">
+      <h3>The selection problem</h3>
+      <p>The tracked list is <strong>curated on past performance</strong> — strong managers were
+      added, weak ones removed. That biases the whole cross-section upward, and no amount of clean
+      accounting inside the backtest repairs it. Read the spread across funds, not the average
+      level.</p>
+    </div>
+    <div class="block">
+      <h3>Frictions</h3>
+      <p>No commissions, spreads, market impact or taxes. Quarterly turnover in these books is
+      substantial, and a real copy-trader pays for all of it. Treat every return here as an
+      upper bound.</p>
+    </div>
+    <div class="block">
+      <h3>Coverage</h3>
+      <p>Names that never resolved to a price — delisted shells, foreign lines — are dropped and the
+      remaining weights renormalised. Median coverage is <strong>98.9%</strong> of filed value.
+      The <em>reliable</em> filter hides the six funds under 90% coverage or holding fewer than three
+      priceable names, where the replica no longer represents the book.</p>
+    </div>
+    <div class="block">
+      <h3>Reading it against the survey</h3>
+      <p>Survey figures are transcribed from the <em>Global Investment Report</em> 2026 survey and
+      are <strong>net of fees, for whole funds</strong>; the replicas are gross and long-only. The
+      three years to end-2025 are the only window the two share exactly — the survey's Sharpe,
+      drawdown and correlation columns are five-year (2021–25), against three-year figures here,
+      so those pairs are indicative, not matched. The gaps are wide enough to survive the
+      difference. As a check on the price data, this study's S&amp;P 500 total return lands within
+      <strong>0.23 points of the survey's own index figure</strong> in every calendar year.</p>
+    </div>
+    <div class="block">
+      <h3>Why nine of ten cannot be copied</h3>
+      <p>A 13F reports US-listed long equity, once a quarter. That covers Peconic. It cannot
+      express global macro (DE Shaw Oculus), quantitative macro (AQR Helix), emerging-market
+      credit (Sandglass) or European equity (Wellington). For market neutral (MW TOPS) it is
+      actively misleading — the filing shows the longs and hides the shorts that define the
+      strategy. Citadel, DE&nbsp;Shaw and AQR do file, but <strong>one firm-wide 13F per
+      manager</strong>, which cannot be cut back into the individual sleeve the survey ranks.</p>
+    </div>
+    <div class="block">
+      <h3>Sample</h3>
+      <p>Four and a half years, one regime: a bear trough in 2022 and an AI-led melt-up after it.
+      Funds starting later are annualised over shorter windows, and a fund with five quarters can
+      post a spectacular CAGR on noise. <strong>Full history only</strong> restricts to the 84 funds
+      running since the 2022&nbsp;Q1 filing season.</p>
+    </div>
+  </div>
+</section>
+</div>
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+const FUNDS = [{"fund":"ARS","quarters":6,"years":1.4018,"avg_names":185.3333,"start":"2025-05-15","total_return":0.984,"cagr":0.6303,"vol":0.2118,"sharpe":2.2475,"sortino":3.4263,"max_drawdown":-0.122,"bench_cagr":0.308,"bench_sharpe":1.382,"bench_maxdd":-0.1196,"excess_cagr":0.3223,"coverage":0.9982,"full_history":false,"reliable":true},{"fund":"PKO","quarters":3,"years":0.6626,"avg_names":13.125,"start":"2026-02-09","total_return":0.7007,"cagr":1.229,"vol":0.4254,"sharpe":2.0009,"sortino":3.1394,"max_drawdown":-0.2184,"bench_cagr":0.3619,"bench_sharpe":1.3962,"bench_maxdd":-0.1122,"excess_cagr":0.8671,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Dale Q Rice","quarters":6,"years":1.462,"avg_names":69.8571,"start":"2025-04-23","total_return":1.0855,"cagr":0.6532,"vol":0.2522,"sharpe":1.9749,"sortino":3.0005,"max_drawdown":-0.1562,"bench_cagr":0.4168,"bench_sharpe":1.8036,"bench_maxdd":-0.1196,"excess_cagr":0.2364,"coverage":0.9768,"full_history":false,"reliable":true},{"fund":"KRS","quarters":6,"years":1.4867,"avg_names":110.8333,"start":"2025-04-14","total_return":0.8078,"cagr":0.4893,"vol":0.1946,"sharpe":1.956,"sortino":3.0051,"max_drawdown":-0.1355,"bench_cagr":0.4026,"bench_sharpe":1.7182,"bench_maxdd":-0.1196,"excess_cagr":0.0867,"coverage":0.9919,"full_history":false,"reliable":true},{"fund":"Credit Capital","quarters":6,"years":1.41,"avg_names":39.3333,"start":"2025-05-12","total_return":1.3411,"cagr":0.8281,"vol":0.3155,"sharpe":1.9549,"sortino":2.9726,"max_drawdown":-0.2491,"bench_cagr":0.3267,"bench_sharpe":1.4592,"bench_maxdd":-0.1196,"excess_cagr":0.5015,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"MWA","quarters":6,"years":1.41,"avg_names":123.0,"start":"2025-05-12","total_return":0.5379,"cagr":0.357,"vol":0.1452,"sharpe":1.9205,"sortino":2.9072,"max_drawdown":-0.0896,"bench_cagr":0.3267,"bench_sharpe":1.4592,"bench_maxdd":-0.1196,"excess_cagr":0.0303,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Barnes Dennig","quarters":6,"years":1.4483,"avg_names":298.8333,"start":"2025-04-28","total_return":0.5702,"cagr":0.3655,"vol":0.1491,"sharpe":1.913,"sortino":2.9948,"max_drawdown":-0.093,"bench_cagr":0.3842,"bench_sharpe":1.6797,"bench_maxdd":-0.1196,"excess_cagr":-0.0187,"coverage":0.9902,"full_history":false,"reliable":true},{"fund":"Schear","quarters":6,"years":1.4374,"avg_names":81.8333,"start":"2025-05-02","total_return":0.675,"cagr":0.4317,"vol":0.1787,"sharpe":1.8959,"sortino":2.8944,"max_drawdown":-0.1048,"bench_cagr":0.355,"bench_sharpe":1.5655,"bench_maxdd":-0.1196,"excess_cagr":0.0766,"coverage":0.9941,"full_history":false,"reliable":true},{"fund":"Peregrine","quarters":6,"years":1.4374,"avg_names":21.5,"start":"2025-05-02","total_return":1.2909,"cagr":0.7802,"vol":0.3191,"sharpe":1.8569,"sortino":2.8698,"max_drawdown":-0.1705,"bench_cagr":0.355,"bench_sharpe":1.5655,"bench_maxdd":-0.1196,"excess_cagr":0.4251,"coverage":0.9982,"full_history":false,"reliable":true},{"fund":"Castellan","quarters":6,"years":1.4182,"avg_names":43.3333,"start":"2025-05-09","total_return":0.5614,"cagr":0.3691,"vol":0.161,"sharpe":1.8085,"sortino":2.831,"max_drawdown":-0.1116,"bench_cagr":0.3623,"bench_sharpe":1.5903,"bench_maxdd":-0.1196,"excess_cagr":0.0068,"coverage":0.9992,"full_history":false,"reliable":true},{"fund":"Four Tree Island","quarters":6,"years":1.4237,"avg_names":20.5,"start":"2025-05-07","total_return":0.9683,"cagr":0.6091,"vol":0.2808,"sharpe":1.7055,"sortino":2.6442,"max_drawdown":-0.1754,"bench_cagr":0.3699,"bench_sharpe":1.6206,"bench_maxdd":-0.1196,"excess_cagr":0.2391,"coverage":0.9964,"full_history":false,"reliable":true},{"fund":"Lunate","quarters":6,"years":1.4483,"avg_names":6.3333,"start":"2025-04-28","total_return":1.7011,"cagr":0.9859,"vol":0.4363,"sharpe":1.6913,"sortino":3.4281,"max_drawdown":-0.2383,"bench_cagr":0.3842,"bench_sharpe":1.6797,"bench_maxdd":-0.1196,"excess_cagr":0.6017,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Chapin Davis","quarters":6,"years":1.4593,"avg_names":244.1429,"start":"2025-04-24","total_return":0.6136,"cagr":0.3881,"vol":0.1827,"sharpe":1.6851,"sortino":2.5351,"max_drawdown":-0.1344,"bench_cagr":0.3911,"bench_sharpe":1.7133,"bench_maxdd":-0.1196,"excess_cagr":-0.003,"coverage":0.9904,"full_history":false,"reliable":true},{"fund":"Sharpepoint","quarters":6,"years":1.4401,"avg_names":69.5,"start":"2025-05-01","total_return":0.4992,"cagr":0.3247,"vol":0.1523,"sharpe":1.6823,"sortino":2.4996,"max_drawdown":-0.087,"bench_cagr":0.3682,"bench_sharpe":1.6166,"bench_maxdd":-0.1196,"excess_cagr":-0.0435,"coverage":0.9983,"full_history":false,"reliable":true},{"fund":"Valliance","quarters":5,"years":1.4182,"avg_names":9.6,"start":"2025-05-09","total_return":2.4917,"cagr":1.4149,"vol":0.6194,"sharpe":1.6802,"sortino":2.4899,"max_drawdown":-0.448,"bench_cagr":0.3623,"bench_sharpe":1.5903,"bench_maxdd":-0.1196,"excess_cagr":1.0526,"coverage":0.9983,"full_history":false,"reliable":true},{"fund":"Talos","quarters":7,"years":1.6537,"avg_names":20.7143,"start":"2025-02-12","total_return":2.0514,"cagr":0.9633,"vol":0.4372,"sharpe":1.6794,"sortino":2.4402,"max_drawdown":-0.3355,"bench_cagr":0.2436,"bench_sharpe":0.9147,"bench_maxdd":-0.2277,"excess_cagr":0.7197,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Talaria","quarters":7,"years":1.6099,"avg_names":11.1429,"start":"2025-02-28","total_return":0.5501,"cagr":0.3129,"vol":0.1466,"sharpe":1.677,"sortino":2.4652,"max_drawdown":-0.0789,"bench_cagr":0.2816,"bench_sharpe":1.0485,"bench_maxdd":-0.18,"excess_cagr":0.0313,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Oaktop","quarters":6,"years":1.399,"avg_names":14.3333,"start":"2025-05-16","total_return":1.4839,"cagr":0.9162,"vol":0.4386,"sharpe":1.6253,"sortino":2.41,"max_drawdown":-0.3465,"bench_cagr":0.3046,"bench_sharpe":1.3674,"bench_maxdd":-0.1196,"excess_cagr":0.6116,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Orion Resource","quarters":8,"years":2.1492,"avg_names":15.2,"start":"2024-08-15","total_return":3.3544,"cagr":0.9828,"vol":0.4716,"sharpe":1.6128,"sortino":2.4454,"max_drawdown":-0.3333,"bench_cagr":0.2451,"bench_sharpe":0.9498,"bench_maxdd":-0.2277,"excess_cagr":0.7377,"coverage":0.7693,"full_history":false,"reliable":false},{"fund":"Broad Peak","quarters":9,"years":2.1656,"avg_names":13.0,"start":"2024-08-09","total_return":2.8075,"cagr":0.854,"vol":0.4143,"sharpe":1.6107,"sortino":2.4497,"max_drawdown":-0.2543,"bench_cagr":0.2732,"bench_sharpe":1.0524,"bench_maxdd":-0.2277,"excess_cagr":0.5808,"coverage":0.9348,"full_history":false,"reliable":true},{"fund":"Ardsley","quarters":6,"years":1.399,"avg_names":109.1667,"start":"2025-05-16","total_return":0.8757,"cagr":0.5677,"vol":0.2872,"sharpe":1.587,"sortino":2.3303,"max_drawdown":-0.1651,"bench_cagr":0.3046,"bench_sharpe":1.3674,"bench_maxdd":-0.1196,"excess_cagr":0.2631,"coverage":0.9892,"full_history":false,"reliable":true},{"fund":"Carmel","quarters":6,"years":1.4428,"avg_names":24.1667,"start":"2025-04-30","total_return":0.7357,"cagr":0.4655,"vol":0.2471,"sharpe":1.5218,"sortino":2.3027,"max_drawdown":-0.1592,"bench_cagr":0.3797,"bench_sharpe":1.6613,"bench_maxdd":-0.1196,"excess_cagr":0.0858,"coverage":0.9632,"full_history":false,"reliable":true},{"fund":"Virtus Wealth","quarters":6,"years":1.4593,"avg_names":48.5,"start":"2025-04-24","total_return":0.7171,"cagr":0.4485,"vol":0.2477,"sharpe":1.4716,"sortino":2.1843,"max_drawdown":-0.1781,"bench_cagr":0.3911,"bench_sharpe":1.7133,"bench_maxdd":-0.1196,"excess_cagr":0.0574,"coverage":0.9992,"full_history":false,"reliable":true},{"fund":"Keywise","quarters":18,"years":4.397,"avg_names":12.8333,"start":"2022-05-17","total_return":8.4522,"cagr":0.6667,"vol":0.366,"sharpe":1.4714,"sortino":2.2957,"max_drawdown":-0.32,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.4326,"coverage":1.0,"full_history":true,"reliable":true},{"fund":"Quadrature","quarters":6,"years":1.4045,"avg_names":1163.3333,"start":"2025-05-14","total_return":0.4863,"cagr":0.326,"vol":0.1789,"sharpe":1.4629,"sortino":2.1244,"max_drawdown":-0.1248,"bench_cagr":0.3083,"bench_sharpe":1.3838,"bench_maxdd":-0.1196,"excess_cagr":0.0177,"coverage":0.9911,"full_history":false,"reliable":true},{"fund":"Shannon River","quarters":6,"years":1.4018,"avg_names":23.8333,"start":"2025-05-15","total_return":0.8902,"cagr":0.5749,"vol":0.3264,"sharpe":1.4459,"sortino":2.1605,"max_drawdown":-0.2037,"bench_cagr":0.308,"bench_sharpe":1.382,"bench_maxdd":-0.1196,"excess_cagr":0.2669,"coverage":0.9763,"full_history":false,"reliable":true},{"fund":"Galaxy Digital","quarters":3,"years":0.5421,"avg_names":31.8571,"start":"2026-03-25","total_return":0.384,"cagr":0.8211,"vol":0.4644,"sharpe":1.4391,"sortino":2.2503,"max_drawdown":-0.2338,"bench_cagr":0.5786,"bench_sharpe":2.0295,"bench_maxdd":-0.1122,"excess_cagr":0.2425,"coverage":0.9944,"full_history":false,"reliable":true},{"fund":"Essex","quarters":6,"years":1.4209,"avg_names":297.1667,"start":"2025-05-08","total_return":0.575,"cagr":0.3767,"vol":0.2172,"sharpe":1.413,"sortino":2.1144,"max_drawdown":-0.104,"bench_cagr":0.3609,"bench_sharpe":1.5848,"bench_maxdd":-0.1196,"excess_cagr":0.0158,"coverage":0.9841,"full_history":false,"reliable":true},{"fund":"Pennant Select","quarters":11,"years":2.6475,"avg_names":10.6364,"start":"2024-02-15","total_return":2.0479,"cagr":0.5234,"vol":0.3086,"sharpe":1.3897,"sortino":2.2615,"max_drawdown":-0.2218,"bench_cagr":0.2365,"bench_sharpe":0.9229,"bench_maxdd":-0.2277,"excess_cagr":0.2869,"coverage":0.9728,"full_history":false,"reliable":true},{"fund":"Amanah","quarters":5,"years":1.2512,"avg_names":17.8,"start":"2025-07-09","total_return":1.0433,"cagr":0.7702,"vol":0.4768,"sharpe":1.3568,"sortino":1.99,"max_drawdown":-0.3367,"bench_cagr":0.2775,"bench_sharpe":1.2168,"bench_maxdd":-0.1196,"excess_cagr":0.4928,"coverage":0.9992,"full_history":false,"reliable":true},{"fund":"FengHe","quarters":18,"years":4.4271,"avg_names":20.5,"start":"2022-05-06","total_return":7.2687,"cagr":0.6115,"vol":0.3815,"sharpe":1.3409,"sortino":1.9478,"max_drawdown":-0.3079,"bench_cagr":0.2296,"bench_sharpe":0.8605,"bench_maxdd":-0.2277,"excess_cagr":0.3819,"coverage":0.9931,"full_history":true,"reliable":true},{"fund":"Thrive","quarters":16,"years":3.8987,"avg_names":4.5556,"start":"2022-11-15","total_return":10.0018,"cagr":0.8498,"vol":0.538,"sharpe":1.3372,"sortino":2.052,"max_drawdown":-0.524,"bench_cagr":0.285,"bench_sharpe":1.1317,"bench_maxdd":-0.2277,"excess_cagr":0.5648,"coverage":0.9626,"full_history":false,"reliable":true},{"fund":"Caxton Associates","quarters":6,"years":1.3908,"avg_names":692.8333,"start":"2025-05-19","total_return":0.4521,"cagr":0.3076,"vol":0.1874,"sharpe":1.3283,"sortino":1.9916,"max_drawdown":-0.114,"bench_cagr":0.3058,"bench_sharpe":1.3662,"bench_maxdd":-0.1196,"excess_cagr":0.0019,"coverage":0.9388,"full_history":false,"reliable":true},{"fund":"ASR","quarters":6,"years":1.41,"avg_names":525.0,"start":"2025-05-12","total_return":0.2996,"cagr":0.2043,"vol":0.1187,"sharpe":1.312,"sortino":1.9273,"max_drawdown":-0.0993,"bench_cagr":0.3267,"bench_sharpe":1.4592,"bench_maxdd":-0.1196,"excess_cagr":-0.1224,"coverage":0.9901,"full_history":false,"reliable":true},{"fund":"Duquesne","quarters":18,"years":4.397,"avg_names":56.0556,"start":"2022-05-17","total_return":3.0956,"cagr":0.378,"vol":0.2376,"sharpe":1.2997,"sortino":1.9467,"max_drawdown":-0.2496,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.1439,"coverage":0.9799,"full_history":true,"reliable":true},{"fund":"Navellier","quarters":6,"years":1.4237,"avg_names":316.5,"start":"2025-05-07","total_return":0.4486,"cagr":0.2973,"vol":0.1868,"sharpe":1.29,"sortino":1.8519,"max_drawdown":-0.1026,"bench_cagr":0.3699,"bench_sharpe":1.6206,"bench_maxdd":-0.1196,"excess_cagr":-0.0726,"coverage":0.997,"full_history":false,"reliable":true},{"fund":"Monarch Alternative","quarters":18,"years":4.397,"avg_names":2.9444,"start":"2022-05-17","total_return":12.8757,"cagr":0.8188,"vol":0.5568,"sharpe":1.2713,"sortino":2.1894,"max_drawdown":-0.4154,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.5846,"coverage":0.7761,"full_history":true,"reliable":false},{"fund":"UG","quarters":15,"years":3.6632,"avg_names":13.4,"start":"2023-02-09","total_return":3.1515,"cagr":0.4749,"vol":0.3152,"sharpe":1.2578,"sortino":1.8993,"max_drawdown":-0.2784,"bench_cagr":0.2903,"bench_sharpe":1.1672,"bench_maxdd":-0.2277,"excess_cagr":0.1846,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Madison Avenue","quarters":18,"years":4.397,"avg_names":17.4444,"start":"2022-05-17","total_return":3.1401,"cagr":0.3814,"vol":0.2534,"sharpe":1.2435,"sortino":1.9459,"max_drawdown":-0.2201,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.1473,"coverage":0.9634,"full_history":true,"reliable":true},{"fund":"Amitell","quarters":18,"years":4.3997,"avg_names":31.2222,"start":"2022-05-16","total_return":2.5196,"cagr":0.3311,"vol":0.2173,"sharpe":1.24,"sortino":1.7879,"max_drawdown":-0.2075,"bench_cagr":0.2412,"bench_sharpe":0.9061,"bench_maxdd":-0.2277,"excess_cagr":0.0899,"coverage":0.9597,"full_history":true,"reliable":true},{"fund":"Slate Path","quarters":18,"years":4.397,"avg_names":43.0,"start":"2022-05-17","total_return":3.3842,"cagr":0.3995,"vol":0.2695,"sharpe":1.2338,"sortino":1.8218,"max_drawdown":-0.2866,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.1654,"coverage":0.9516,"full_history":true,"reliable":true},{"fund":"Panoramic","quarters":7,"years":1.6372,"avg_names":38.1429,"start":"2025-02-18","total_return":0.8123,"cagr":0.4379,"vol":0.3006,"sharpe":1.2315,"sortino":1.8183,"max_drawdown":-0.2779,"bench_cagr":0.2307,"bench_sharpe":0.8639,"bench_maxdd":-0.2277,"excess_cagr":0.2072,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Keystone","quarters":13,"years":3.4031,"avg_names":56.1429,"start":"2023-05-15","total_return":1.9224,"cagr":0.3704,"vol":0.2522,"sharpe":1.2085,"sortino":1.8059,"max_drawdown":-0.2464,"bench_cagr":0.2845,"bench_sharpe":1.1387,"bench_maxdd":-0.2277,"excess_cagr":0.0859,"coverage":0.9913,"full_history":false,"reliable":true},{"fund":"Donor Advised","quarters":18,"years":4.4764,"avg_names":34.6667,"start":"2022-04-18","total_return":8.784,"cagr":0.6645,"vol":0.4886,"sharpe":1.2055,"sortino":1.8621,"max_drawdown":-0.4665,"bench_cagr":0.2021,"bench_sharpe":0.749,"bench_maxdd":-0.2449,"excess_cagr":0.4623,"coverage":0.9997,"full_history":true,"reliable":true},{"fund":"Polymer","quarters":7,"years":1.6482,"avg_names":566.0,"start":"2025-02-14","total_return":0.5248,"cagr":0.2917,"vol":0.1985,"sharpe":1.2024,"sortino":1.7577,"max_drawdown":-0.197,"bench_cagr":0.2307,"bench_sharpe":0.8686,"bench_maxdd":-0.2277,"excess_cagr":0.0611,"coverage":0.9892,"full_history":false,"reliable":true},{"fund":"STF","quarters":9,"years":3.6468,"avg_names":94.0,"start":"2023-02-15","total_return":1.5756,"cagr":0.2962,"vol":0.1968,"sharpe":1.2003,"sortino":1.7825,"max_drawdown":-0.2252,"bench_cagr":0.2832,"bench_sharpe":1.1383,"bench_maxdd":-0.2277,"excess_cagr":0.013,"coverage":0.9892,"full_history":false,"reliable":true},{"fund":"Tairen","quarters":6,"years":1.399,"avg_names":60.3333,"start":"2025-05-16","total_return":0.6646,"cagr":0.4394,"vol":0.3169,"sharpe":1.1961,"sortino":1.7197,"max_drawdown":-0.2493,"bench_cagr":0.3046,"bench_sharpe":1.3674,"bench_maxdd":-0.1196,"excess_cagr":0.1348,"coverage":0.9951,"full_history":false,"reliable":true},{"fund":"Cyrus","quarters":18,"years":4.397,"avg_names":4.3889,"start":"2022-05-17","total_return":4.9002,"cagr":0.4973,"vol":0.3579,"sharpe":1.1936,"sortino":1.952,"max_drawdown":-0.2639,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.2632,"coverage":0.9696,"full_history":true,"reliable":true},{"fund":"Gendell Jeffrey","quarters":18,"years":4.3997,"avg_names":71.4444,"start":"2022-05-16","total_return":6.728,"cagr":0.5916,"vol":0.4494,"sharpe":1.1715,"sortino":1.7597,"max_drawdown":-0.4508,"bench_cagr":0.2412,"bench_sharpe":0.9061,"bench_maxdd":-0.2277,"excess_cagr":0.3505,"coverage":0.9724,"full_history":true,"reliable":true},{"fund":"OCO","quarters":18,"years":4.4079,"avg_names":2.6111,"start":"2022-05-13","total_return":6.0004,"cagr":0.555,"vol":0.4201,"sharpe":1.167,"sortino":1.7877,"max_drawdown":-0.3432,"bench_cagr":0.2374,"bench_sharpe":0.8934,"bench_maxdd":-0.2277,"excess_cagr":0.3176,"coverage":0.8067,"full_history":true,"reliable":false},{"fund":"Persistent","quarters":6,"years":1.4045,"avg_names":259.3333,"start":"2025-05-14","total_return":0.5005,"cagr":0.335,"vol":0.2422,"sharpe":1.1633,"sortino":1.6963,"max_drawdown":-0.185,"bench_cagr":0.3083,"bench_sharpe":1.3838,"bench_maxdd":-0.1196,"excess_cagr":0.0267,"coverage":0.9674,"full_history":false,"reliable":true},{"fund":"Hiddenite","quarters":18,"years":4.397,"avg_names":21.1667,"start":"2022-05-17","total_return":3.0478,"cagr":0.3744,"vol":0.2731,"sharpe":1.1545,"sortino":1.6922,"max_drawdown":-0.3308,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.1402,"coverage":0.9513,"full_history":true,"reliable":true},{"fund":"Analog","quarters":18,"years":4.3997,"avg_names":21.1111,"start":"2022-05-16","total_return":4.7844,"cagr":0.4902,"vol":0.3835,"sharpe":1.1287,"sortino":1.642,"max_drawdown":-0.3518,"bench_cagr":0.2412,"bench_sharpe":0.9061,"bench_maxdd":-0.2277,"excess_cagr":0.2491,"coverage":0.9894,"full_history":true,"reliable":true},{"fund":"Renaissance","quarters":6,"years":1.4018,"avg_names":3169.1667,"start":"2025-05-15","total_return":0.2916,"cagr":0.2002,"vol":0.1388,"sharpe":1.1208,"sortino":1.646,"max_drawdown":-0.0854,"bench_cagr":0.308,"bench_sharpe":1.382,"bench_maxdd":-0.1196,"excess_cagr":-0.1077,"coverage":0.9816,"full_history":false,"reliable":true},{"fund":"Gifford Fong","quarters":12,"years":4.4079,"avg_names":129.4167,"start":"2022-05-13","total_return":1.776,"cagr":0.2606,"vol":0.1876,"sharpe":1.1139,"sortino":1.6486,"max_drawdown":-0.2107,"bench_cagr":0.2374,"bench_sharpe":0.8934,"bench_maxdd":-0.2277,"excess_cagr":0.0233,"coverage":0.9609,"full_history":true,"reliable":true},{"fund":"Lingotto","quarters":18,"years":4.4326,"avg_names":30.7778,"start":"2022-05-04","total_return":3.2631,"cagr":0.387,"vol":0.3068,"sharpe":1.0908,"sortino":1.5609,"max_drawdown":-0.3026,"bench_cagr":0.2117,"bench_sharpe":0.7908,"bench_maxdd":-0.2277,"excess_cagr":0.1752,"coverage":0.9936,"full_history":true,"reliable":true},{"fund":"UNICUM","quarters":6,"years":1.4374,"avg_names":26.5,"start":"2025-05-02","total_return":0.7553,"cagr":0.4791,"vol":0.4039,"sharpe":1.0813,"sortino":1.6287,"max_drawdown":-0.3531,"bench_cagr":0.355,"bench_sharpe":1.5655,"bench_maxdd":-0.1196,"excess_cagr":0.1241,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"BOCHK","quarters":11,"years":2.653,"avg_names":74.3636,"start":"2024-02-13","total_return":1.2231,"cagr":0.3514,"vol":0.2778,"sharpe":1.0782,"sortino":1.5642,"max_drawdown":-0.3636,"bench_cagr":0.2424,"bench_sharpe":0.9454,"bench_maxdd":-0.2277,"excess_cagr":0.109,"coverage":0.9878,"full_history":false,"reliable":true},{"fund":"Blue Grotto","quarters":18,"years":4.3997,"avg_names":21.8889,"start":"2022-05-16","total_return":2.2197,"cagr":0.3044,"vol":0.2372,"sharpe":1.0688,"sortino":1.5809,"max_drawdown":-0.2548,"bench_cagr":0.2412,"bench_sharpe":0.9061,"bench_maxdd":-0.2277,"excess_cagr":0.0633,"coverage":0.9505,"full_history":true,"reliable":true},{"fund":"Ribbit","quarters":11,"years":2.6475,"avg_names":11.3636,"start":"2024-02-15","total_return":2.0209,"cagr":0.5183,"vol":0.4519,"sharpe":1.0625,"sortino":1.5919,"max_drawdown":-0.3976,"bench_cagr":0.2365,"bench_sharpe":0.9229,"bench_maxdd":-0.2277,"excess_cagr":0.2818,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Kohlberg","quarters":18,"years":4.397,"avg_names":59.5556,"start":"2022-05-17","total_return":3.152,"cagr":0.3823,"vol":0.3139,"sharpe":1.0595,"sortino":1.642,"max_drawdown":-0.4198,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.1482,"coverage":0.925,"full_history":true,"reliable":true},{"fund":"TFI Allianz Polska","quarters":7,"years":1.629,"avg_names":38.1,"start":"2025-02-21","total_return":0.9163,"cagr":0.4907,"vol":0.4334,"sharpe":1.0533,"sortino":1.4951,"max_drawdown":-0.3887,"bench_cagr":0.251,"bench_sharpe":0.9384,"bench_maxdd":-0.208,"excess_cagr":0.2397,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Colrain","quarters":10,"years":4.4107,"avg_names":22.4,"start":"2022-05-12","total_return":1.9236,"cagr":0.2754,"vol":0.2148,"sharpe":1.0531,"sortino":1.5076,"max_drawdown":-0.2011,"bench_cagr":0.2475,"bench_sharpe":0.9284,"bench_maxdd":-0.2277,"excess_cagr":0.0279,"coverage":0.9515,"full_history":true,"reliable":true},{"fund":"Trybe","quarters":18,"years":4.397,"avg_names":8.1667,"start":"2022-05-17","total_return":3.1745,"cagr":0.384,"vol":0.319,"sharpe":1.0526,"sortino":1.5473,"max_drawdown":-0.3009,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.1499,"coverage":0.9965,"full_history":true,"reliable":true},{"fund":"Value Aligned","quarters":15,"years":3.6879,"avg_names":28.7333,"start":"2023-01-31","total_return":3.5554,"cagr":0.5086,"vol":0.4495,"sharpe":1.0473,"sortino":1.493,"max_drawdown":-0.504,"bench_cagr":0.2964,"bench_sharpe":1.1838,"bench_maxdd":-0.2277,"excess_cagr":0.2122,"coverage":0.9898,"full_history":false,"reliable":true},{"fund":"Oxbow","quarters":18,"years":4.397,"avg_names":7.2222,"start":"2022-05-17","total_return":4.388,"cagr":0.4667,"vol":0.4079,"sharpe":1.0461,"sortino":1.5179,"max_drawdown":-0.4298,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.2326,"coverage":1.0,"full_history":true,"reliable":true},{"fund":"Peconic","quarters":18,"years":4.397,"avg_names":17.2222,"start":"2022-05-17","total_return":3.2461,"cagr":0.3894,"vol":0.335,"sharpe":1.03,"sortino":1.5119,"max_drawdown":-0.3216,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.1552,"coverage":0.9996,"full_history":true,"reliable":true},{"fund":"Helikon","quarters":18,"years":4.4517,"avg_names":14.0,"start":"2022-04-27","total_return":2.9916,"cagr":0.3647,"vol":0.31,"sharpe":1.0296,"sortino":1.5244,"max_drawdown":-0.4402,"bench_cagr":0.2216,"bench_sharpe":0.8229,"bench_maxdd":-0.2277,"excess_cagr":0.1431,"coverage":0.9918,"full_history":true,"reliable":true},{"fund":"Kopernik","quarters":18,"years":4.4079,"avg_names":20.7222,"start":"2022-05-13","total_return":2.3605,"cagr":0.3165,"vol":0.2621,"sharpe":1.0278,"sortino":1.4836,"max_drawdown":-0.255,"bench_cagr":0.2374,"bench_sharpe":0.8934,"bench_maxdd":-0.2277,"excess_cagr":0.0791,"coverage":0.9034,"full_history":true,"reliable":true},{"fund":"Octahedron","quarters":18,"years":4.3997,"avg_names":20.0,"start":"2022-05-16","total_return":3.0104,"cagr":0.3712,"vol":0.3185,"sharpe":1.024,"sortino":1.5172,"max_drawdown":-0.3542,"bench_cagr":0.2412,"bench_sharpe":0.9061,"bench_maxdd":-0.2277,"excess_cagr":0.13,"coverage":0.9862,"full_history":true,"reliable":true},{"fund":"Skerryvore","quarters":7,"years":1.6564,"avg_names":6.4286,"start":"2025-02-11","total_return":0.4826,"cagr":0.2684,"vol":0.219,"sharpe":1.0235,"sortino":1.4705,"max_drawdown":-0.1535,"bench_cagr":0.2436,"bench_sharpe":0.9147,"bench_maxdd":-0.2277,"excess_cagr":0.0247,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Maytus","quarters":18,"years":4.3997,"avg_names":48.6667,"start":"2022-05-16","total_return":2.4484,"cagr":0.3249,"vol":0.2767,"sharpe":1.0094,"sortino":1.4787,"max_drawdown":-0.2601,"bench_cagr":0.2412,"bench_sharpe":0.9061,"bench_maxdd":-0.2277,"excess_cagr":0.0838,"coverage":0.9735,"full_history":true,"reliable":true},{"fund":"Situational Awareness","quarters":7,"years":1.6509,"avg_names":16.5714,"start":"2025-02-13","total_return":1.2369,"cagr":0.6285,"vol":0.6654,"sharpe":1.0085,"sortino":1.4932,"max_drawdown":-0.4867,"bench_cagr":0.2334,"bench_sharpe":0.8784,"bench_maxdd":-0.2277,"excess_cagr":0.3951,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Atreides","quarters":18,"years":4.397,"avg_names":37.1667,"start":"2022-05-17","total_return":3.0633,"cagr":0.3755,"vol":0.331,"sharpe":1.0074,"sortino":1.491,"max_drawdown":-0.3641,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.1414,"coverage":0.9859,"full_history":true,"reliable":true},{"fund":"Grand Alliance","quarters":11,"years":2.6667,"avg_names":10.5455,"start":"2024-02-08","total_return":1.978,"cagr":0.5056,"vol":0.4832,"sharpe":1.0071,"sortino":1.4582,"max_drawdown":-0.4065,"bench_cagr":0.2364,"bench_sharpe":0.9233,"bench_maxdd":-0.2277,"excess_cagr":0.2692,"coverage":0.9982,"full_history":false,"reliable":true},{"fund":"Whale Rock","quarters":18,"years":4.397,"avg_names":34.9444,"start":"2022-05-17","total_return":3.0795,"cagr":0.3768,"vol":0.3361,"sharpe":1.0005,"sortino":1.4292,"max_drawdown":-0.3387,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.1427,"coverage":0.9765,"full_history":true,"reliable":true},{"fund":"BIT","quarters":7,"years":1.6509,"avg_names":88.8889,"start":"2025-02-13","total_return":0.8666,"cagr":0.4594,"vol":0.4402,"sharpe":0.995,"sortino":1.4532,"max_drawdown":-0.3863,"bench_cagr":0.2334,"bench_sharpe":0.8784,"bench_maxdd":-0.2277,"excess_cagr":0.2261,"coverage":0.9912,"full_history":false,"reliable":true},{"fund":"Andar","quarters":18,"years":4.4079,"avg_names":12.8889,"start":"2022-05-13","total_return":4.3768,"cagr":0.4646,"vol":0.4422,"sharpe":0.9949,"sortino":1.4537,"max_drawdown":-0.3918,"bench_cagr":0.2374,"bench_sharpe":0.8934,"bench_maxdd":-0.2277,"excess_cagr":0.2272,"coverage":0.978,"full_history":true,"reliable":true},{"fund":"O'Keefe","quarters":18,"years":4.4873,"avg_names":55.5789,"start":"2022-04-14","total_return":1.9295,"cagr":0.2706,"vol":0.2283,"sharpe":0.9894,"sortino":1.464,"max_drawdown":-0.2681,"bench_cagr":0.2018,"bench_sharpe":0.7494,"bench_maxdd":-0.2449,"excess_cagr":0.0689,"coverage":0.9429,"full_history":true,"reliable":true},{"fund":"General Equity","quarters":18,"years":4.397,"avg_names":7.7222,"start":"2022-05-17","total_return":6.4462,"cagr":0.5787,"vol":0.6041,"sharpe":0.9859,"sortino":1.6035,"max_drawdown":-0.4414,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.3446,"coverage":0.9813,"full_history":true,"reliable":true},{"fund":"Westwood","quarters":18,"years":4.4107,"avg_names":44.7778,"start":"2022-05-12","total_return":2.7401,"cagr":0.3486,"vol":0.3125,"sharpe":0.985,"sortino":1.4457,"max_drawdown":-0.3184,"bench_cagr":0.2475,"bench_sharpe":0.9284,"bench_maxdd":-0.2277,"excess_cagr":0.1011,"coverage":0.9993,"full_history":true,"reliable":true},{"fund":"VanEck","quarters":18,"years":4.4134,"avg_names":1262.0,"start":"2022-05-11","total_return":1.9069,"cagr":0.2735,"vol":0.2319,"sharpe":0.9846,"sortino":1.4265,"max_drawdown":-0.2374,"bench_cagr":0.2466,"bench_sharpe":0.9255,"bench_maxdd":-0.2277,"excess_cagr":0.0269,"coverage":0.9765,"full_history":true,"reliable":true},{"fund":"Parvin","quarters":7,"years":1.6372,"avg_names":305.4286,"start":"2025-02-18","total_return":0.4081,"cagr":0.2325,"vol":0.1927,"sharpe":0.9838,"sortino":1.398,"max_drawdown":-0.1562,"bench_cagr":0.2307,"bench_sharpe":0.8639,"bench_maxdd":-0.2277,"excess_cagr":0.0018,"coverage":0.9775,"full_history":false,"reliable":true},{"fund":"Greenoaks","quarters":18,"years":4.397,"avg_names":11.4444,"start":"2022-05-17","total_return":4.718,"cagr":0.4867,"vol":0.4797,"sharpe":0.982,"sortino":1.4962,"max_drawdown":-0.3659,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.2526,"coverage":0.9977,"full_history":true,"reliable":true},{"fund":"Once","quarters":18,"years":4.4298,"avg_names":20.9444,"start":"2022-05-05","total_return":3.3456,"cagr":0.3933,"vol":0.3703,"sharpe":0.973,"sortino":1.4426,"max_drawdown":-0.3578,"bench_cagr":0.2261,"bench_sharpe":0.8475,"bench_maxdd":-0.2277,"excess_cagr":0.1672,"coverage":0.9951,"full_history":true,"reliable":true},{"fund":"Long Walk","quarters":18,"years":4.4107,"avg_names":9.0556,"start":"2022-05-12","total_return":3.2692,"cagr":0.3897,"vol":0.3689,"sharpe":0.9681,"sortino":1.4471,"max_drawdown":-0.3402,"bench_cagr":0.2475,"bench_sharpe":0.9284,"bench_maxdd":-0.2277,"excess_cagr":0.1422,"coverage":1.0,"full_history":true,"reliable":true},{"fund":"Anabranch","quarters":18,"years":4.397,"avg_names":6.7222,"start":"2022-05-17","total_return":2.0363,"cagr":0.2874,"vol":0.2526,"sharpe":0.966,"sortino":1.4394,"max_drawdown":-0.2572,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.0532,"coverage":1.0,"full_history":true,"reliable":true},{"fund":"Burr","quarters":10,"years":2.4066,"avg_names":27.75,"start":"2024-05-13","total_return":1.0835,"cagr":0.3566,"vol":0.3326,"sharpe":0.965,"sortino":1.4034,"max_drawdown":-0.3032,"bench_cagr":0.2521,"bench_sharpe":0.9728,"bench_maxdd":-0.2277,"excess_cagr":0.1045,"coverage":0.9865,"full_history":false,"reliable":true},{"fund":"Ratan","quarters":18,"years":4.397,"avg_names":31.9444,"start":"2022-05-17","total_return":2.5088,"cagr":0.3304,"vol":0.3026,"sharpe":0.962,"sortino":1.3905,"max_drawdown":-0.3502,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.0963,"coverage":0.9957,"full_history":true,"reliable":true},{"fund":"Redwood","quarters":18,"years":4.397,"avg_names":19.2222,"start":"2022-05-17","total_return":3.496,"cagr":0.4076,"vol":0.3887,"sharpe":0.9616,"sortino":1.6746,"max_drawdown":-0.282,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.1734,"coverage":0.9228,"full_history":true,"reliable":true},{"fund":"Jericho","quarters":18,"years":4.397,"avg_names":22.5,"start":"2022-05-17","total_return":2.466,"cagr":0.3267,"vol":0.2992,"sharpe":0.9597,"sortino":1.3998,"max_drawdown":-0.3123,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.0926,"coverage":0.9647,"full_history":true,"reliable":true},{"fund":"QVT","quarters":18,"years":4.397,"avg_names":34.6667,"start":"2022-05-17","total_return":3.0891,"cagr":0.3775,"vol":0.3651,"sharpe":0.9483,"sortino":1.4883,"max_drawdown":-0.3126,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.1434,"coverage":0.9681,"full_history":true,"reliable":true},{"fund":"MGB","quarters":5,"years":2.4586,"avg_names":268.8,"start":"2024-04-24","total_return":0.855,"cagr":0.2857,"vol":0.2591,"sharpe":0.9465,"sortino":1.3765,"max_drawdown":-0.2921,"bench_cagr":0.2656,"bench_sharpe":1.0261,"bench_maxdd":-0.2277,"excess_cagr":0.0201,"coverage":0.982,"full_history":false,"reliable":true},{"fund":"Caxton","quarters":13,"years":4.397,"avg_names":9.8462,"start":"2022-05-17","total_return":3.9259,"cagr":0.4371,"vol":0.4666,"sharpe":0.9418,"sortino":1.2988,"max_drawdown":-0.5139,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.203,"coverage":0.9696,"full_history":true,"reliable":true},{"fund":"Generali Poland","quarters":7,"years":1.6701,"avg_names":118.8333,"start":"2025-02-06","total_return":0.4441,"cagr":0.2461,"vol":0.2195,"sharpe":0.9409,"sortino":1.3961,"max_drawdown":-0.2536,"bench_cagr":0.2391,"bench_sharpe":0.9007,"bench_maxdd":-0.2277,"excess_cagr":0.007,"coverage":0.9931,"full_history":false,"reliable":true},{"fund":"Polar Capital","quarters":16,"years":4.397,"avg_names":257.5,"start":"2022-05-17","total_return":1.7771,"cagr":0.2615,"vol":0.2345,"sharpe":0.9349,"sortino":1.3546,"max_drawdown":-0.2426,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.0274,"coverage":0.9685,"full_history":true,"reliable":true},{"fund":"Spruce House","quarters":18,"years":4.397,"avg_names":8.2222,"start":"2022-05-17","total_return":5.0551,"cagr":0.5062,"vol":0.5703,"sharpe":0.9309,"sortino":1.444,"max_drawdown":-0.6341,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.272,"coverage":0.9973,"full_history":true,"reliable":true},{"fund":"Schusterman","quarters":13,"years":4.397,"avg_names":9.0,"start":"2022-05-17","total_return":3.2239,"cagr":0.3877,"vol":0.3933,"sharpe":0.9267,"sortino":1.4355,"max_drawdown":-0.5938,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.1536,"coverage":1.0,"full_history":true,"reliable":true},{"fund":"Rovida","quarters":7,"years":1.6537,"avg_names":17.1429,"start":"2025-02-12","total_return":0.7243,"cagr":0.3902,"vol":0.4064,"sharpe":0.9201,"sortino":1.4402,"max_drawdown":-0.2722,"bench_cagr":0.2436,"bench_sharpe":0.9147,"bench_maxdd":-0.2277,"excess_cagr":0.1466,"coverage":0.9972,"full_history":false,"reliable":true},{"fund":"Pennant Investors","quarters":18,"years":4.397,"avg_names":15.9444,"start":"2022-05-17","total_return":1.9559,"cagr":0.2795,"vol":0.2614,"sharpe":0.9187,"sortino":1.3509,"max_drawdown":-0.2764,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.0454,"coverage":0.9471,"full_history":true,"reliable":true},{"fund":"Quantum Private","quarters":18,"years":4.3587,"avg_names":170.3333,"start":"2022-05-31","total_return":1.5494,"cagr":0.2395,"vol":0.2159,"sharpe":0.9122,"sortino":1.3509,"max_drawdown":-0.2454,"bench_cagr":0.2345,"bench_sharpe":0.8861,"bench_maxdd":-0.2277,"excess_cagr":0.005,"coverage":0.972,"full_history":true,"reliable":true},{"fund":"Monaco","quarters":18,"years":4.4162,"avg_names":51.8333,"start":"2022-05-10","total_return":1.7385,"cagr":0.2562,"vol":0.238,"sharpe":0.9079,"sortino":1.3299,"max_drawdown":-0.2666,"bench_cagr":0.238,"bench_sharpe":0.8925,"bench_maxdd":-0.2277,"excess_cagr":0.0182,"coverage":0.9512,"full_history":true,"reliable":true},{"fund":"IMC","quarters":17,"years":4.4709,"avg_names":511.6111,"start":"2022-04-20","total_return":1.7004,"cagr":0.2488,"vol":0.2303,"sharpe":0.906,"sortino":1.3134,"max_drawdown":-0.2202,"bench_cagr":0.2004,"bench_sharpe":0.7432,"bench_maxdd":-0.2337,"excess_cagr":0.0484,"coverage":0.9939,"full_history":true,"reliable":true},{"fund":"LM","quarters":7,"years":1.629,"avg_names":9.2857,"start":"2025-02-21","total_return":0.6951,"cagr":0.3826,"vol":0.4116,"sharpe":0.9008,"sortino":1.3619,"max_drawdown":-0.2913,"bench_cagr":0.251,"bench_sharpe":0.9384,"bench_maxdd":-0.208,"excess_cagr":0.1316,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Augustine","quarters":18,"years":4.449,"avg_names":98.6111,"start":"2022-04-28","total_return":1.629,"cagr":0.2427,"vol":0.227,"sharpe":0.8938,"sortino":1.2838,"max_drawdown":-0.2963,"bench_cagr":0.2122,"bench_sharpe":0.7898,"bench_maxdd":-0.2277,"excess_cagr":0.0305,"coverage":0.9876,"full_history":true,"reliable":true},{"fund":"Moerus","quarters":18,"years":4.397,"avg_names":13.9444,"start":"2022-05-17","total_return":1.6699,"cagr":0.2502,"vol":0.2372,"sharpe":0.8896,"sortino":1.2722,"max_drawdown":-0.2457,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.0161,"coverage":0.9359,"full_history":true,"reliable":true},{"fund":"Pureheart","quarters":4,"years":1.0212,"avg_names":7.0,"start":"2025-10-01","total_return":0.2735,"cagr":0.2672,"vol":0.2689,"sharpe":0.8826,"sortino":1.2386,"max_drawdown":-0.1684,"bench_cagr":0.2454,"bench_sharpe":1.0257,"bench_maxdd":-0.1196,"excess_cagr":0.0218,"coverage":0.9867,"full_history":false,"reliable":true},{"fund":"Sparta 24","quarters":14,"years":3.4579,"avg_names":9.4667,"start":"2023-04-25","total_return":1.4694,"cagr":0.2988,"vol":0.3045,"sharpe":0.8713,"sortino":1.2582,"max_drawdown":-0.2982,"bench_cagr":0.2991,"bench_sharpe":1.1971,"bench_maxdd":-0.2277,"excess_cagr":-0.0004,"coverage":0.9881,"full_history":false,"reliable":true},{"fund":"North Growth","quarters":18,"years":4.4764,"avg_names":45.3333,"start":"2022-04-18","total_return":1.7593,"cagr":0.2545,"vol":0.2512,"sharpe":0.8684,"sortino":1.2733,"max_drawdown":-0.2831,"bench_cagr":0.2021,"bench_sharpe":0.749,"bench_maxdd":-0.2449,"excess_cagr":0.0524,"coverage":0.9949,"full_history":true,"reliable":true},{"fund":"Ping","quarters":9,"years":2.1684,"avg_names":57.5556,"start":"2024-08-08","total_return":0.8329,"cagr":0.3224,"vol":0.3548,"sharpe":0.8558,"sortino":1.3532,"max_drawdown":-0.3346,"bench_cagr":0.2759,"bench_sharpe":1.0622,"bench_maxdd":-0.2277,"excess_cagr":0.0465,"coverage":0.9999,"full_history":false,"reliable":true},{"fund":"Goodlander","quarters":7,"years":1.6372,"avg_names":11.4286,"start":"2025-02-18","total_return":0.6353,"cagr":0.3504,"vol":0.4041,"sharpe":0.8509,"sortino":1.2199,"max_drawdown":-0.338,"bench_cagr":0.2307,"bench_sharpe":0.8639,"bench_maxdd":-0.2277,"excess_cagr":0.1197,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Metavasi","quarters":18,"years":4.397,"avg_names":22.5,"start":"2022-05-17","total_return":2.2198,"cagr":0.3047,"vol":0.3312,"sharpe":0.8469,"sortino":1.2226,"max_drawdown":-0.3731,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.0705,"coverage":0.9623,"full_history":true,"reliable":true},{"fund":"RV","quarters":18,"years":4.4107,"avg_names":9.1111,"start":"2022-05-12","total_return":2.2859,"cagr":0.3096,"vol":0.3403,"sharpe":0.8443,"sortino":1.2608,"max_drawdown":-0.3328,"bench_cagr":0.2475,"bench_sharpe":0.9284,"bench_maxdd":-0.2277,"excess_cagr":0.0621,"coverage":1.0,"full_history":true,"reliable":true},{"fund":"Helix","quarters":7,"years":1.6509,"avg_names":10.2857,"start":"2025-02-13","total_return":0.6956,"cagr":0.3769,"vol":0.4588,"sharpe":0.8443,"sortino":1.2717,"max_drawdown":-0.3443,"bench_cagr":0.2334,"bench_sharpe":0.8784,"bench_maxdd":-0.2277,"excess_cagr":0.1436,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"WT","quarters":18,"years":4.4381,"avg_names":23.5556,"start":"2022-05-02","total_return":2.8893,"cagr":0.358,"vol":0.4245,"sharpe":0.8391,"sortino":1.226,"max_drawdown":-0.4941,"bench_cagr":0.2208,"bench_sharpe":0.8234,"bench_maxdd":-0.2277,"excess_cagr":0.1372,"coverage":0.9999,"full_history":true,"reliable":true},{"fund":"Viking Global Investors","quarters":18,"years":4.397,"avg_names":77.7222,"start":"2022-05-17","total_return":1.1232,"cagr":0.1868,"vol":0.176,"sharpe":0.8289,"sortino":1.2067,"max_drawdown":-0.1715,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":-0.0474,"coverage":0.9877,"full_history":true,"reliable":true},{"fund":"Eagle Capital Management","quarters":18,"years":4.397,"avg_names":45.6111,"start":"2022-05-17","total_return":1.1697,"cagr":0.1926,"vol":0.1841,"sharpe":0.8272,"sortino":1.2091,"max_drawdown":-0.1813,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":-0.0415,"coverage":0.9968,"full_history":true,"reliable":true},{"fund":"Plustick","quarters":18,"years":4.397,"avg_names":18.0556,"start":"2022-05-17","total_return":2.5445,"cagr":0.3335,"vol":0.3977,"sharpe":0.8211,"sortino":1.2103,"max_drawdown":-0.3312,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.0993,"coverage":0.9814,"full_history":true,"reliable":true},{"fund":"Adage Capital Partners","quarters":18,"years":4.397,"avg_names":764.6111,"start":"2022-05-17","total_return":1.0363,"cagr":0.1755,"vol":0.1639,"sharpe":0.8192,"sortino":1.1948,"max_drawdown":-0.1995,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":-0.0586,"coverage":0.9489,"full_history":true,"reliable":true},{"fund":"Greenstone","quarters":17,"years":4.3997,"avg_names":8.6667,"start":"2022-05-16","total_return":2.2886,"cagr":0.3107,"vol":0.3618,"sharpe":0.816,"sortino":1.2245,"max_drawdown":-0.3993,"bench_cagr":0.2412,"bench_sharpe":0.9061,"bench_maxdd":-0.2277,"excess_cagr":0.0695,"coverage":0.9525,"full_history":true,"reliable":true},{"fund":"Arena","quarters":18,"years":4.3997,"avg_names":21.6111,"start":"2022-05-16","total_return":1.9201,"cagr":0.2758,"vol":0.3064,"sharpe":0.816,"sortino":1.2249,"max_drawdown":-0.2542,"bench_cagr":0.2412,"bench_sharpe":0.9061,"bench_maxdd":-0.2277,"excess_cagr":0.0346,"coverage":0.8453,"full_history":true,"reliable":false},{"fund":"Steadview","quarters":18,"years":4.3997,"avg_names":9.8333,"start":"2022-05-16","total_return":2.9267,"cagr":0.3646,"vol":0.4694,"sharpe":0.811,"sortino":1.1889,"max_drawdown":-0.4573,"bench_cagr":0.2412,"bench_sharpe":0.9061,"bench_maxdd":-0.2277,"excess_cagr":0.1235,"coverage":0.9939,"full_history":true,"reliable":true},{"fund":"CastleKnight","quarters":18,"years":4.397,"avg_names":258.4444,"start":"2022-05-17","total_return":1.5848,"cagr":0.2411,"vol":0.2581,"sharpe":0.8086,"sortino":1.1703,"max_drawdown":-0.3137,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.0069,"coverage":0.9505,"full_history":true,"reliable":true},{"fund":"Cypress Point","quarters":18,"years":4.4381,"avg_names":62.8889,"start":"2022-05-02","total_return":1.889,"cagr":0.27,"vol":0.3048,"sharpe":0.8043,"sortino":1.1879,"max_drawdown":-0.3578,"bench_cagr":0.2208,"bench_sharpe":0.8234,"bench_maxdd":-0.2277,"excess_cagr":0.0492,"coverage":0.9877,"full_history":true,"reliable":true},{"fund":"KPS","quarters":18,"years":4.397,"avg_names":4.3889,"start":"2022-05-17","total_return":3.1751,"cagr":0.3841,"vol":0.5328,"sharpe":0.7998,"sortino":1.1978,"max_drawdown":-0.53,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.1499,"coverage":1.0,"full_history":true,"reliable":true},{"fund":"Pingora","quarters":11,"years":2.653,"avg_names":201.7273,"start":"2024-02-13","total_return":0.9715,"cagr":0.2916,"vol":0.3439,"sharpe":0.7983,"sortino":1.1648,"max_drawdown":-0.3572,"bench_cagr":0.2424,"bench_sharpe":0.9454,"bench_maxdd":-0.2277,"excess_cagr":0.0492,"coverage":0.9664,"full_history":false,"reliable":true},{"fund":"Drummond","quarters":7,"years":1.6372,"avg_names":12.2857,"start":"2025-02-18","total_return":0.4242,"cagr":0.2411,"vol":0.27,"sharpe":0.7942,"sortino":1.126,"max_drawdown":-0.2199,"bench_cagr":0.2307,"bench_sharpe":0.8639,"bench_maxdd":-0.2277,"excess_cagr":0.0104,"coverage":0.9894,"full_history":false,"reliable":true},{"fund":"Trivest","quarters":18,"years":4.397,"avg_names":25.5556,"start":"2022-05-17","total_return":2.1283,"cagr":0.2961,"vol":0.3655,"sharpe":0.7818,"sortino":1.1323,"max_drawdown":-0.3432,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.062,"coverage":0.9963,"full_history":true,"reliable":true},{"fund":"Gator","quarters":18,"years":4.4134,"avg_names":64.8889,"start":"2022-05-11","total_return":1.515,"cagr":0.2324,"vol":0.2595,"sharpe":0.7788,"sortino":1.1483,"max_drawdown":-0.2542,"bench_cagr":0.2466,"bench_sharpe":0.9255,"bench_maxdd":-0.2277,"excess_cagr":-0.0142,"coverage":0.9634,"full_history":true,"reliable":true},{"fund":"CRCM","quarters":10,"years":2.3984,"avg_names":7.1,"start":"2024-05-16","total_return":1.0159,"cagr":0.3395,"vol":0.4863,"sharpe":0.7663,"sortino":1.133,"max_drawdown":-0.4859,"bench_cagr":0.2427,"bench_sharpe":0.9383,"bench_maxdd":-0.2277,"excess_cagr":0.0968,"coverage":0.9877,"full_history":false,"reliable":true},{"fund":"Ripple Effect","quarters":7,"years":1.6482,"avg_names":13.1429,"start":"2025-02-14","total_return":0.4082,"cagr":0.2309,"vol":0.2728,"sharpe":0.7617,"sortino":1.0721,"max_drawdown":-0.1933,"bench_cagr":0.2307,"bench_sharpe":0.8686,"bench_maxdd":-0.2277,"excess_cagr":0.0002,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Herald","quarters":18,"years":4.397,"avg_names":85.8333,"start":"2022-05-17","total_return":1.5519,"cagr":0.2375,"vol":0.2887,"sharpe":0.7417,"sortino":1.0738,"max_drawdown":-0.2943,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.0033,"coverage":0.9064,"full_history":true,"reliable":true},{"fund":"Nokomis","quarters":18,"years":4.397,"avg_names":39.5,"start":"2022-05-17","total_return":1.4808,"cagr":0.2295,"vol":0.2918,"sharpe":0.7148,"sortino":1.0234,"max_drawdown":-0.2745,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":-0.0046,"coverage":0.9218,"full_history":true,"reliable":true},{"fund":"Vennlight","quarters":7,"years":1.6372,"avg_names":19.4286,"start":"2025-02-18","total_return":0.4582,"cagr":0.2591,"vol":0.3728,"sharpe":0.7019,"sortino":1.02,"max_drawdown":-0.3485,"bench_cagr":0.2307,"bench_sharpe":0.8639,"bench_maxdd":-0.2277,"excess_cagr":0.0284,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Merk","quarters":18,"years":4.4079,"avg_names":12.0556,"start":"2022-05-13","total_return":1.9992,"cagr":0.283,"vol":0.4464,"sharpe":0.692,"sortino":1.0005,"max_drawdown":-0.538,"bench_cagr":0.2374,"bench_sharpe":0.8934,"bench_maxdd":-0.2277,"excess_cagr":0.0456,"coverage":1.0,"full_history":true,"reliable":true},{"fund":"O'Neil","quarters":18,"years":4.4079,"avg_names":43.9444,"start":"2022-05-13","total_return":1.5977,"cagr":0.2418,"vol":0.3364,"sharpe":0.6913,"sortino":1.0116,"max_drawdown":-0.3272,"bench_cagr":0.2374,"bench_sharpe":0.8934,"bench_maxdd":-0.2277,"excess_cagr":0.0044,"coverage":0.9888,"full_history":true,"reliable":true},{"fund":"Stenham","quarters":6,"years":1.399,"avg_names":20.6667,"start":"2025-05-16","total_return":0.2445,"cagr":0.1693,"vol":0.2092,"sharpe":0.6777,"sortino":0.9011,"max_drawdown":-0.1873,"bench_cagr":0.3046,"bench_sharpe":1.3674,"bench_maxdd":-0.1196,"excess_cagr":-0.1354,"coverage":0.992,"full_history":false,"reliable":true},{"fund":"CloudAlpha","quarters":14,"years":4.4079,"avg_names":25.9444,"start":"2022-05-13","total_return":1.8009,"cagr":0.2632,"vol":0.4095,"sharpe":0.6767,"sortino":0.9803,"max_drawdown":-0.5183,"bench_cagr":0.2374,"bench_sharpe":0.8934,"bench_maxdd":-0.2277,"excess_cagr":0.0258,"coverage":0.9911,"full_history":true,"reliable":true},{"fund":"Paradigm","quarters":18,"years":4.397,"avg_names":1.5,"start":"2022-05-17","total_return":2.1273,"cagr":0.296,"vol":0.855,"sharpe":0.6751,"sortino":1.071,"max_drawdown":-0.6681,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.0619,"coverage":1.0,"full_history":true,"reliable":false},{"fund":"Sprott","quarters":18,"years":4.397,"avg_names":148.3333,"start":"2022-05-17","total_return":1.4205,"cagr":0.2227,"vol":0.3086,"sharpe":0.6746,"sortino":0.9572,"max_drawdown":-0.3179,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":-0.0115,"coverage":0.901,"full_history":true,"reliable":true},{"fund":"CAS","quarters":18,"years":4.397,"avg_names":4.7778,"start":"2022-05-17","total_return":2.019,"cagr":0.2857,"vol":0.5606,"sharpe":0.6546,"sortino":0.982,"max_drawdown":-0.5658,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.0515,"coverage":1.0,"full_history":true,"reliable":true},{"fund":"First Beijing","quarters":8,"years":3.1431,"avg_names":11.75,"start":"2023-08-18","total_return":0.8268,"cagr":0.2113,"vol":0.3043,"sharpe":0.644,"sortino":0.9637,"max_drawdown":-0.4128,"bench_cagr":0.2732,"bench_sharpe":1.0866,"bench_maxdd":-0.2277,"excess_cagr":-0.0619,"coverage":0.9999,"full_history":false,"reliable":true},{"fund":"JAT","quarters":18,"years":4.397,"avg_names":25.5556,"start":"2022-05-17","total_return":1.5412,"cagr":0.2363,"vol":0.3886,"sharpe":0.6362,"sortino":0.8935,"max_drawdown":-0.429,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":0.0021,"coverage":0.9871,"full_history":true,"reliable":true},{"fund":"Brightline","quarters":17,"years":4.4079,"avg_names":8.4706,"start":"2022-05-13","total_return":1.424,"cagr":0.2225,"vol":0.3727,"sharpe":0.6171,"sortino":0.878,"max_drawdown":-0.395,"bench_cagr":0.2374,"bench_sharpe":0.8934,"bench_maxdd":-0.2277,"excess_cagr":-0.0149,"coverage":0.9548,"full_history":true,"reliable":true},{"fund":"OnyxPoint","quarters":15,"years":3.6468,"avg_names":6.9333,"start":"2023-02-15","total_return":0.9513,"cagr":0.2012,"vol":0.3076,"sharpe":0.6112,"sortino":0.849,"max_drawdown":-0.3272,"bench_cagr":0.2832,"bench_sharpe":1.1383,"bench_maxdd":-0.2277,"excess_cagr":-0.082,"coverage":0.9347,"full_history":false,"reliable":true},{"fund":"Eschler","quarters":18,"years":4.397,"avg_names":51.1667,"start":"2022-05-17","total_return":1.1096,"cagr":0.185,"vol":0.3017,"sharpe":0.578,"sortino":0.8381,"max_drawdown":-0.4176,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":-0.0491,"coverage":0.9606,"full_history":true,"reliable":true},{"fund":"Steadtrust","quarters":3,"years":0.7118,"avg_names":119.4,"start":"2026-01-22","total_return":0.1038,"cagr":0.1489,"vol":0.2203,"sharpe":0.5734,"sortino":0.8039,"max_drawdown":-0.121,"bench_cagr":0.3137,"bench_sharpe":1.2365,"bench_maxdd":-0.1172,"excess_cagr":-0.1648,"coverage":0.9889,"full_history":false,"reliable":true},{"fund":"Sharp","quarters":18,"years":4.397,"avg_names":4.3333,"start":"2022-05-17","total_return":1.2273,"cagr":0.1998,"vol":0.4085,"sharpe":0.5504,"sortino":0.7952,"max_drawdown":-0.3673,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":-0.0344,"coverage":1.0,"full_history":true,"reliable":true},{"fund":"Consolidated Press","quarters":14,"years":3.6468,"avg_names":13.2143,"start":"2023-02-15","total_return":0.8489,"cagr":0.1836,"vol":0.3438,"sharpe":0.5371,"sortino":0.7699,"max_drawdown":-0.3395,"bench_cagr":0.2832,"bench_sharpe":1.1383,"bench_maxdd":-0.2277,"excess_cagr":-0.0996,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"ValueAct Capital","quarters":18,"years":4.397,"avg_names":12.3889,"start":"2022-05-17","total_return":0.8027,"cagr":0.1434,"vol":0.2261,"sharpe":0.5243,"sortino":0.7523,"max_drawdown":-0.2762,"bench_cagr":0.2341,"bench_sharpe":0.881,"bench_maxdd":-0.2277,"excess_cagr":-0.0907,"coverage":0.9893,"full_history":true,"reliable":true},{"fund":"Segra","quarters":12,"years":4.1588,"avg_names":5.3846,"start":"2022-08-12","total_return":0.9445,"cagr":0.1734,"vol":0.5028,"sharpe":0.4846,"sortino":0.7173,"max_drawdown":-0.4853,"bench_cagr":0.2259,"bench_sharpe":0.866,"bench_maxdd":-0.2277,"excess_cagr":-0.0525,"coverage":1.0,"full_history":false,"reliable":true},{"fund":"Baupost Group","quarters":18,"years":4.3997,"avg_names":22.7222,"start":"2022-05-16","total_return":0.6835,"cagr":0.1257,"vol":0.2117,"sharpe":0.4709,"sortino":0.6875,"max_drawdown":-0.2141,"bench_cagr":0.2412,"bench_sharpe":0.9061,"bench_maxdd":-0.2277,"excess_cagr":-0.1155,"coverage":0.9984,"full_history":true,"reliable":true},{"fund":"Emerald","quarters":18,"years":4.4381,"avg_names":223.9444,"start":"2022-05-02","total_return":0.7675,"cagr":0.1369,"vol":0.2608,"sharpe":0.4658,"sortino":0.6693,"max_drawdown":-0.3205,"bench_cagr":0.2208,"bench_sharpe":0.8234,"bench_maxdd":-0.2277,"excess_cagr":-0.0839,"coverage":0.9159,"full_history":true,"reliable":true},{"fund":"Emerald Mutual","quarters":18,"years":4.4381,"avg_names":196.5,"start":"2022-05-02","total_return":0.6896,"cagr":0.1255,"vol":0.2587,"sharpe":0.4281,"sortino":0.6151,"max_drawdown":-0.3208,"bench_cagr":0.2208,"bench_sharpe":0.8234,"bench_maxdd":-0.2277,"excess_cagr":-0.0954,"coverage":0.9071,"full_history":true,"reliable":true},{"fund":"Hel Ved","quarters":16,"years":4.1478,"avg_names":42.0588,"start":"2022-08-16","total_return":0.7096,"cagr":0.138,"vol":0.3976,"sharpe":0.4172,"sortino":0.5926,"max_drawdown":-0.4592,"bench_cagr":0.2248,"bench_sharpe":0.8607,"bench_maxdd":-0.2277,"excess_cagr":-0.0868,"coverage":0.9731,"full_history":false,"reliable":true},{"fund":"NewGen","quarters":18,"years":4.4572,"avg_names":19.3333,"start":"2022-04-25","total_return":0.6867,"cagr":0.1244,"vol":0.3054,"sharpe":0.4037,"sortino":0.5706,"max_drawdown":-0.3884,"bench_cagr":0.2105,"bench_sharpe":0.7805,"bench_maxdd":-0.2277,"excess_cagr":-0.086,"coverage":0.9119,"full_history":true,"reliable":true},{"fund":"ARK Investment","quarters":18,"years":4.4709,"avg_names":180.2222,"start":"2022-04-20","total_return":0.6654,"cagr":0.1208,"vol":0.4141,"sharpe":0.3839,"sortino":0.5575,"max_drawdown":-0.463,"bench_cagr":0.2004,"bench_sharpe":0.7432,"bench_maxdd":-0.2337,"excess_cagr":-0.0796,"coverage":0.9504,"full_history":true,"reliable":true},{"fund":"FourSixThree","quarters":12,"years":3.6468,"avg_names":10.75,"start":"2023-02-15","total_return":0.0997,"cagr":0.0264,"vol":0.4228,"sharpe":0.1685,"sortino":0.2456,"max_drawdown":-0.6963,"bench_cagr":0.2832,"bench_sharpe":1.1383,"bench_maxdd":-0.2277,"excess_cagr":-0.2568,"coverage":0.519,"full_history":false,"reliable":false},{"fund":"Pinegrove","quarters":8,"years":1.6701,"avg_names":7.625,"start":"2025-02-06","total_return":-0.1038,"cagr":-0.0635,"vol":0.5557,"sharpe":0.0844,"sortino":0.1327,"max_drawdown":-0.4122,"bench_cagr":0.2391,"bench_sharpe":0.9007,"bench_maxdd":-0.2277,"excess_cagr":-0.3026,"coverage":1.0,"full_history":false,"reliable":true}];
+const COMP = {"composite":{"days":1125,"years":4.487337440109514,"total_return":2.522480350116752,"cagr":0.3239293868075108,"vol":0.25917279764939377,"sharpe":1.0602525310546098,"sortino":1.5279524497629917,"max_drawdown":-0.26518371745553304},"qqq":{"days":1125,"years":4.487337440109514,"total_return":1.2814803885824482,"cagr":0.20178934471426202,"vol":0.22587246015405354,"sharpe":0.7494156094062692,"sortino":1.0863868659841975,"max_drawdown":-0.24490355117336804}};
+const CMP = {"survey":[{"rank":1,"name":"Wellington Strategic European Equity L/S","launch":"Dec-16","strategy":"European Equity L/S","assets":"1,023","y2021":39.89,"y2022":50.86,"y2023":6.23,"y2024":27.4,"y2025":42.13,"q1_26":10.76,"ann3":24.54,"ann5":31.99,"annIncep":17.06,"dd5":null,"ddIncep":-18.82,"sd5":16.62,"sdIncep":15.65,"sharpe5":1.73,"sharpeIncep":0.92,"corr5":-0.47,"repl":"no","reason":"European equities \u2014 a 13F reports US-listed holdings only"},{"rank":2,"name":"Peconic Grenadier","launch":"Jan-90","strategy":"Equity Long Short","assets":"2,069","y2021":34.21,"y2022":19.56,"y2023":23.54,"y2024":16.63,"y2025":44.8,"q1_26":32.2,"ann3":27.78,"ann5":27.34,"annIncep":12.18,"dd5":-25.22,"ddIncep":-48.49,"sd5":26.31,"sdIncep":20.03,"sharpe5":0.91,"sharpeIncep":0.47,"corr5":0.28,"repl":"yes","reason":"Tracked as Peconic Partners LLC; replicated in this study"},{"rank":3,"name":"DE Shaw Oculus","launch":"Mar-00","strategy":"Global Macro","assets":"16,900","y2021":15.19,"y2022":20.3,"y2023":7.73,"y2024":36.34,"y2025":28.2,"q1_26":7.0,"ann3":23.49,"ann5":21.16,"annIncep":14.42,"dd5":-9.7,"ddIncep":-9.7,"sd5":9.59,"sdIncep":8.42,"sharpe5":1.86,"sharpeIncep":1.5,"corr5":-0.09,"repl":"no","reason":"Global macro \u2014 rates, FX and futures never appear on a 13F"},{"rank":4,"name":"Citadel Tactical Trading","launch":"Jan-08","strategy":"Quantitative Equity","assets":"1,840","y2021":21.55,"y2022":26.58,"y2023":14.92,"y2024":22.48,"y2025":18.6,"q1_26":5.3,"ann3":18.63,"ann5":20.76,"annIncep":null,"dd5":null,"ddIncep":null,"sd5":null,"sdIncep":null,"sharpe5":null,"sharpeIncep":null,"corr5":null,"repl":"partial","reason":"Citadel files one firm-wide 13F; this sleeve cannot be isolated"},{"rank":5,"name":"Citadel Wellington","launch":"Nov-90","strategy":"Multistrategy","assets":"15,600","y2021":26.58,"y2022":38.22,"y2023":15.28,"y2024":15.21,"y2025":10.2,"q1_26":1.0,"ann3":13.54,"ann5":20.69,"annIncep":null,"dd5":null,"ddIncep":null,"sd5":null,"sdIncep":null,"sharpe5":null,"sharpeIncep":null,"corr5":null,"repl":"partial","reason":"Citadel files one firm-wide 13F; this sleeve cannot be isolated"},{"rank":6,"name":"AQR Helix","launch":"Jan-18","strategy":"Quantitative Macro","assets":"5,729","y2021":6.91,"y2022":49.12,"y2023":14.03,"y2024":17.9,"y2025":18.58,"q1_26":-2.04,"ann3":16.82,"ann5":20.51,"annIncep":15.92,"dd5":-9.23,"ddIncep":-15.41,"sd5":11.7,"sdIncep":12.05,"sharpe5":1.47,"sharpeIncep":1.11,"corr5":-0.21,"repl":"no","reason":"Quantitative macro \u2014 futures-driven, outside 13F scope"},{"rank":7,"name":"Anson Investments Master","launch":"Jul-07","strategy":"Equity Long/Short","assets":"1,440","y2021":45.47,"y2022":7.6,"y2023":18.79,"y2024":10.03,"y2025":21.32,"q1_26":-2.83,"ann3":16.41,"ann5":19.82,"annIncep":15.44,"dd5":-5.36,"ddIncep":-18.68,"sd5":9.76,"sdIncep":10.22,"sharpe5":1.68,"sharpeIncep":1.24,"corr5":0.16,"repl":"partial","reason":"Anson Funds files a 13F but is not yet in the database"},{"rank":8,"name":"MW Market Neutral TOPS A USD","launch":"Nov-07","strategy":"Equity Market Neutral","assets":"5,021","y2021":23.73,"y2022":15.63,"y2023":7.67,"y2024":22.74,"y2025":19.34,"q1_26":-0.27,"ann3":16.4,"ann5":17.67,"annIncep":10.46,"dd5":-2.51,"ddIncep":-15.99,"sd5":4.87,"sdIncep":6.29,"sharpe5":2.95,"sharpeIncep":1.45,"corr5":-0.06,"repl":"no","reason":"Market neutral: the 13F shows longs only, which inverts the strategy"},{"rank":9,"name":"DE Shaw Composite","launch":"Mar-01","strategy":"Multistrategy","assets":"32,700","y2021":18.35,"y2022":23.99,"y2023":9.78,"y2024":18.08,"y2025":18.5,"q1_26":4.9,"ann3":15.38,"ann5":17.65,"annIncep":12.86,"dd5":-0.4,"ddIncep":-17.38,"sd5":3.54,"sdIncep":5.29,"sharpe5":4.04,"sharpeIncep":2.09,"corr5":-0.15,"repl":"partial","reason":"DE Shaw files one firm-wide 13F; this sleeve cannot be isolated"},{"rank":10,"name":"Sandglass Opportunity LP Cl D","launch":"Feb-13","strategy":"EM Credit ex China","assets":"563","y2021":16.25,"y2022":-2.2,"y2023":25.98,"y2024":39.81,"y2025":12.24,"q1_26":2.38,"ann3":25.51,"ann5":17.58,"annIncep":11.33,"dd5":-11.36,"ddIncep":-19.98,"sd5":9.62,"sdIncep":10.74,"sharpe5":1.48,"sharpeIncep":0.89,"corr5":0.43,"repl":"no","reason":"Emerging-market credit \u2014 no equity 13F"}],"bench":[{"name":"BarclayHedge Hedge Fund Index","y2021":10.22,"y2022":-8.22,"y2023":9.27,"y2024":9.68,"y2025":12.59,"q1_26":0.01,"ann3":10.51,"ann5":6.42,"annIncep":7.9,"dd5":-11.51,"ddIncep":-24.09,"sd5":5.85,"sdIncep":6.97,"sharpe5":0.53,"sharpeIncep":0.81,"corr5":0.91},{"name":"S&P 500 Total Return Index","y2021":28.72,"y2022":-18.14,"y2023":26.29,"y2024":25.02,"y2025":17.95,"q1_26":-4.39,"ann3":23.03,"ann5":14.43,"annIncep":12.19,"dd5":-23.89,"ddIncep":-50.95,"sd5":14.98,"sdIncep":15.1,"sharpe5":0.74,"sharpeIncep":0.54,"corr5":1.0}],"mine":[{"name":"O'Keefe","ann3":42.43318896616397,"vol3":21.37461901134202,"sharpe3":1.5588762322999363,"sortino3":2.387670779882136,"dd3":-24.38052394090738,"corr3":0.8635810819225525,"y2023":61.31,"y2024":39.07,"y2025":28.96,"q1_26":5.4},{"name":"Donor Advised","ann3":125.79664451519781,"vol3":48.7599079894939,"sharpe3":1.830241089113018,"sortino3":2.9552605249293022,"dd3":-36.51672102130887,"corr3":0.6465067163043916,"y2023":214.87,"y2024":164.61,"y2025":38.56,"q1_26":-6.51},{"name":"North Growth","ann3":28.74818638071275,"vol3":22.62512022689187,"sharpe3":1.0350825353754043,"sortino3":1.5215319080306682,"dd3":-28.30561720909195,"corr3":0.8819440333731697,"y2023":26.38,"y2024":24.92,"y2025":35.29,"q1_26":12.39},{"name":"IMC","ann3":43.33375923819267,"vol3":21.176252367763578,"sharpe3":1.6016435786116143,"sortino3":2.4305798491910457,"dd3":-22.02379016466138,"corr3":0.8567740388206757,"y2023":41.62,"y2024":58.59,"y2025":31.28,"q1_26":-6.74},{"name":"ARK Investment","ann3":33.47261765242753,"vol3":36.52322107982257,"sharpe3":0.8525438769260713,"sortino3":1.2604194815260104,"dd3":-36.83315791588263,"corr3":0.7907292627626334,"y2023":60.93,"y2024":18.54,"y2025":24.77,"q1_26":-12.0},{"name":"NewGen","ann3":24.20409633229938,"vol3":27.388027269239263,"sharpe3":0.7664887743649428,"sortino3":1.109564532138675,"dd3":-38.83578948840924,"corr3":0.6182883415259349,"y2023":14.25,"y2024":19.28,"y2025":40.71,"q1_26":7.77},{"name":"Helikon","ann3":65.818455815315,"vol3":27.56967693217564,"sharpe3":1.8190486917477515,"sortino3":2.851351749376397,"dd3":-17.10853075514263,"corr3":0.4221228633909358,"y2023":73.42,"y2024":52.4,"y2025":72.81,"q1_26":16.86},{"name":"Augustine","ann3":46.653806187151844,"vol3":21.69119103826348,"sharpe3":1.6751071761949876,"sortino3":2.542447201566239,"dd3":-29.62695865669882,"corr3":0.7656560557454484,"y2023":29.33,"y2024":70.21,"y2025":43.47,"q1_26":-13.4},{"name":"WT","ann3":29.98596337769119,"vol3":31.996172430885338,"sharpe3":0.8417453813679651,"sortino3":1.240082984309283,"dd3":-30.59122160799018,"corr3":0.6737237783144119,"y2023":34.52,"y2024":24.33,"y2025":31.43,"q1_26":2.59},{"name":"Cypress Point","ann3":56.021552097227925,"vol3":27.011227675388934,"sharpe3":1.62341455474959,"sortino3":2.553992133944884,"dd3":-26.73469354661056,"corr3":0.761689551280732,"y2023":55.45,"y2024":58.81,"y2025":54.08,"q1_26":-7.66},{"name":"Emerald Mutual","ann3":18.003679566648962,"vol3":23.66789273278837,"sharpe3":0.6287365650760902,"sortino3":0.9133247475380476,"dd3":-32.08129681569701,"corr3":0.8374315570602712,"y2023":11.16,"y2024":16.64,"y2025":26.81,"q1_26":-1.26},{"name":"Emerald","ann3":19.037519899640838,"vol3":23.73539248553044,"sharpe3":0.6646265238159246,"sortino3":0.9646596932205264,"dd3":-32.04843775113113,"corr3":0.8464409160123023,"y2023":13.01,"y2024":16.99,"y2025":27.65,"q1_26":-1.25},{"name":"Lingotto","ann3":57.71846276823132,"vol3":27.501045600495072,"sharpe3":1.6397642273838928,"sortino3":2.4655407386344277,"dd3":-24.64198949166828,"corr3":0.6742980243745386,"y2023":50.25,"y2024":56.65,"y2025":66.95,"q1_26":-5.29},{"name":"Once","ann3":69.61379800566942,"vol3":31.6972731143008,"sharpe3":1.692504851849269,"sortino3":2.5698539963217577,"dd3":-30.08324249697943,"corr3":0.8357297052868334,"y2023":104.25,"y2024":65.76,"y2025":44.38,"q1_26":-9.02},{"name":"FengHe","ann3":66.06297200261596,"vol3":33.89236584245428,"sharpe3":1.5420509016431705,"sortino3":2.2785470445305975,"dd3":-28.62482505511966,"corr3":0.709220284267683,"y2023":67.49,"y2024":57.52,"y2025":73.88,"q1_26":12.89},{"name":"Monaco","ann3":26.95692257151731,"vol3":23.35145679703341,"sharpe3":0.9498071399733072,"sortino3":1.3977580359630657,"dd3":-26.657575800709548,"corr3":0.661704409346936,"y2023":12.12,"y2024":18.95,"y2025":53.56,"q1_26":6.25},{"name":"VanEck","ann3":32.22649139812554,"vol3":19.82945613008704,"sharpe3":1.286614866650026,"sortino3":1.8932923976836056,"dd3":-18.743675807720102,"corr3":0.8299297296159185,"y2023":28.77,"y2024":18.83,"y2025":51.23,"q1_26":5.56},{"name":"Gator","ann3":31.704140920262592,"vol3":26.97074164598135,"sharpe3":0.9928603624404642,"sortino3":1.469456721078925,"dd3":-25.41701761190322,"corr3":0.7303291525977685,"y2023":29.29,"y2024":44.27,"y2025":22.59,"q1_26":-11.16},{"name":"Westwood","ann3":56.76518402919521,"vol3":31.32957694690565,"sharpe3":1.4552048694062578,"sortino3":2.17438446668747,"dd3":-31.835002432019433,"corr3":0.8677456070673316,"y2023":83.17,"y2024":62.37,"y2025":29.74,"q1_26":-3.14},{"name":"RV","ann3":57.96483869245608,"vol3":30.566588386532278,"sharpe3":1.5090770768075357,"sortino3":2.309507255681119,"dd3":-28.656131038301318,"corr3":0.7474967774693128,"y2023":86.09,"y2024":67.72,"y2025":26.48,"q1_26":-13.02},{"name":"Long Walk","ann3":58.66372987218011,"vol3":32.7154100504202,"sharpe3":1.4444576704835483,"sortino3":2.1739746882663633,"dd3":-29.268916239922238,"corr3":0.7235082725168078,"y2023":80.6,"y2024":54.64,"y2025":43.24,"q1_26":-14.48},{"name":"Colrain","ann3":34.35466707889296,"vol3":21.16517879615706,"sharpe3":1.2957200530895556,"sortino3":1.8307079458614208,"dd3":-20.11165460929808,"corr3":0.708946849840796,"y2023":19.02,"y2024":44.87,"y2025":40.8,"q1_26":13.05},{"name":"Andar","ann3":45.92270638934295,"vol3":33.8633661143486,"sharpe3":1.1576466915423862,"sortino3":1.6923906942423643,"dd3":-36.63910439179931,"corr3":0.7987450135134935,"y2023":68.58,"y2024":14.1,"y2025":61.74,"q1_26":10.59},{"name":"OCO","ann3":60.71216548066807,"vol3":36.98540743707618,"sharpe3":1.352725073975757,"sortino3":2.0356730072163107,"dd3":-34.32441939408138,"corr3":0.6735771466199644,"y2023":55.36,"y2024":63.62,"y2025":63.56,"q1_26":11.88},{"name":"CloudAlpha","ann3":48.03398407085488,"vol3":37.188831668168646,"sharpe3":1.1245045252837709,"sortino3":1.6852324468032729,"dd3":-37.39446593838433,"corr3":0.7540930792661236,"y2023":63.28,"y2024":22.1,"y2025":62.93,"q1_26":10.0},{"name":"O'Neil","ann3":46.39307190372452,"vol3":33.38356605666542,"sharpe3":1.1784738325951118,"sortino3":1.759377150820149,"dd3":-32.72346166128724,"corr3":0.8229976914957957,"y2023":42.14,"y2024":87.47,"y2025":17.89,"q1_26":-11.75},{"name":"Kopernik","ann3":44.574730858370906,"vol3":24.10871110875484,"sharpe3":1.4707043722892084,"sortino3":2.1845894686372422,"dd3":-14.883525527315818,"corr3":0.4633091073361715,"y2023":28.58,"y2024":22.53,"y2025":92.05,"q1_26":6.99},{"name":"Merk","ann3":49.73150084993312,"vol3":37.8988047689746,"sharpe3":1.1418672550934783,"sortino3":1.6949021864102711,"dd3":-41.5853001762965,"corr3":0.2354634073891766,"y2023":-5.97,"y2024":4.59,"y2025":241.81,"q1_26":1.69},{"name":"Brightline","ann3":25.43718562817947,"vol3":34.98580755817183,"sharpe3":0.6966189642640008,"sortino3":0.9912092841861746,"dd3":-39.49631394351314,"corr3":0.657653292236585,"y2023":18.65,"y2024":1.01,"y2025":64.81,"q1_26":16.45},{"name":"Gifford Fong","ann3":33.87039019103259,"vol3":17.3420128963401,"sharpe3":1.516323053846123,"sortino3":2.2692527262602664,"dd3":-21.06688280548405,"corr3":0.97474371239089,"y2023":39.37,"y2024":36.7,"y2025":26.05,"q1_26":-1.98},{"name":"Maytus","ann3":39.847599507142576,"vol3":24.14642750139095,"sharpe3":1.329602678505552,"sortino3":1.964645768557026,"dd3":-25.96195186890927,"corr3":0.8939929007671273,"y2023":63.5,"y2024":25.56,"y2025":33.39,"q1_26":-0.12},{"name":"Octahedron","ann3":57.111599869100836,"vol3":26.925724809886407,"sharpe3":1.6544359441857608,"sortino3":2.4790602011280787,"dd3":-28.09735268703017,"corr3":0.8110744255007276,"y2023":78.58,"y2024":39.49,"y2025":55.93,"q1_26":-13.36},{"name":"Baupost Group","ann3":20.62203010680685,"vol3":19.4698171828651,"sharpe3":0.8316614276935217,"sortino3":1.2174534662411174,"dd3":-21.41194188579422,"corr3":0.7029155909692548,"y2023":31.6,"y2024":10.61,"y2025":20.65,"q1_26":-2.9},{"name":"Steadview","ann3":78.53090574869978,"vol3":41.16108022233885,"sharpe3":1.5129393017728263,"sortino3":2.2607150501649653,"dd3":-40.1413905286324,"corr3":0.7099924290102557,"y2023":87.89,"y2024":84.37,"y2025":64.59,"q1_26":-34.22},{"name":"Greenstone","ann3":71.85734530904253,"vol3":34.51134320529562,"sharpe3":1.6187059710150682,"sortino3":2.559675565785021,"dd3":-39.93448918377021,"corr3":0.6787259482465401,"y2023":62.31,"y2024":151.9,"y2025":24.38,"q1_26":-25.8},{"name":"Blue Grotto","ann3":40.49647693378351,"vol3":22.90963446622935,"sharpe3":1.4091894450544855,"sortino3":2.088205711554021,"dd3":-25.48324300143357,"corr3":0.8664375041910004,"y2023":37.32,"y2024":43.8,"y2025":40.62,"q1_26":0.19},{"name":"Gendell Jeffrey","ann3":67.78351473246373,"vol3":42.51190043137673,"sharpe3":1.3316806011519997,"sortino3":2.0004276813975768,"dd3":-45.08149451754941,"corr3":0.5809182753861277,"y2023":70.36,"y2024":65.1,"y2025":68.23,"q1_26":21.1},{"name":"Arena","ann3":39.86624857062923,"vol3":33.804140646330026,"sharpe3":1.0330245889728995,"sortino3":1.5648051446206477,"dd3":-25.424279447637087,"corr3":0.422330046535866,"y2023":36.23,"y2024":41.83,"y2025":41.78,"q1_26":-3.8},{"name":"Amitell","ann3":38.10930010394482,"vol3":20.38307689542331,"sharpe3":1.472594515836479,"sortino3":2.1669314477473423,"dd3":-16.53155241001589,"corr3":0.6763860343738706,"y2023":26.5,"y2024":26.42,"y2025":64.91,"q1_26":7.58},{"name":"Analog","ann3":50.03419594023073,"vol3":34.07456783719584,"sharpe3":1.2352404475104175,"sortino3":1.8091193227699889,"dd3":-35.17959379171211,"corr3":0.800204588002842,"y2023":58.25,"y2024":25.32,"y2025":70.52,"q1_26":24.47},{"name":"Pennant Investors","ann3":51.83238534948673,"vol3":24.75994690591224,"sharpe3":1.6374652152278486,"sortino3":2.4840761978572092,"dd3":-26.348799576528098,"corr3":0.7854503645820465,"y2023":49.94,"y2024":35.1,"y2025":73.03,"q1_26":2.0},{"name":"Peconic","ann3":46.14966986516577,"vol3":30.597416656853422,"sharpe3":1.2535636981149665,"sortino3":1.798308891226427,"dd3":-32.15669797448064,"corr3":0.6439383105244629,"y2023":46.07,"y2024":41.06,"y2025":51.7,"q1_26":20.56},{"name":"Polar Capital","ann3":30.12068632039379,"vol3":20.38070611739466,"sharpe3":1.177846780793941,"sortino3":1.7149502031073045,"dd3":-24.25687010049141,"corr3":0.9323664509072352,"y2023":36.02,"y2024":23.09,"y2025":31.71,"q1_26":-0.26},{"name":"QVT","ann3":32.076133523990705,"vol3":34.502592295916266,"sharpe3":0.8499423328266096,"sortino3":1.3236251360546871,"dd3":-31.26147404469271,"corr3":0.420469137489758,"y2023":26.35,"y2024":7.39,"y2025":69.96,"q1_26":15.61},{"name":"Paradigm","ann3":89.9819269849591,"vol3":83.34781700535217,"sharpe3":1.1258465614661812,"sortino3":1.875388107690587,"dd3":-55.91932851024979,"corr3":0.4753593650615457,"y2023":391.44,"y2024":42.77,"y2025":-2.05,"q1_26":-27.17},{"name":"Plustick","ann3":39.69577834288185,"vol3":37.610032121257184,"sharpe3":0.9614568905324437,"sortino3":1.405376997653473,"dd3":-30.49622809049649,"corr3":0.6480402995792818,"y2023":4.62,"y2024":51.04,"y2025":72.73,"q1_26":0.12},{"name":"Duquesne","ann3":47.25431424498867,"vol3":21.53983104687971,"sharpe3":1.7045400243738107,"sortino3":2.5444635271485914,"dd3":-24.962402956545528,"corr3":0.8720329705155354,"y2023":44.21,"y2024":61.78,"y2025":37.05,"q1_26":-5.5},{"name":"Redwood","ann3":77.85324086135536,"vol3":40.66797372013353,"sharpe3":1.5035208476027877,"sortino3":2.9164710574920467,"dd3":-26.14514143606212,"corr3":0.4625288680530273,"y2023":39.78,"y2024":36.7,"y2025":195.0,"q1_26":1.04},{"name":"Schusterman","ann3":100.23287307730713,"vol3":39.44805693628735,"sharpe3":1.8523391265545248,"sortino3":3.1307148560909672,"dd3":-32.12235777206327,"corr3":0.5615622711420889,"y2023":157.7,"y2024":166.98,"y2025":16.96,"q1_26":-4.62},{"name":"Slate Path","ann3":50.04137840947473,"vol3":24.02525536196058,"sharpe3":1.6303347004043585,"sortino3":2.476558166470087,"dd3":-28.6594107900266,"corr3":0.7761123253400762,"y2023":32.57,"y2024":23.06,"y2025":107.34,"q1_26":2.01},{"name":"Sprott","ann3":34.248973288354414,"vol3":25.83961148643832,"sharpe3":1.1000016171464209,"sortino3":1.605737294683748,"dd3":-21.65230762767336,"corr3":0.3997808253160783,"y2023":6.74,"y2024":10.19,"y2025":105.92,"q1_26":10.91},{"name":"Spruce House","ann3":161.0853398953096,"vol3":53.61589496029504,"sharpe3":1.9827300050544552,"sortino3":3.3444724719720487,"dd3":-42.99457309388675,"corr3":0.6133416259197789,"y2023":243.82,"y2024":194.3,"y2025":76.46,"q1_26":-27.82},{"name":"Trivest","ann3":26.8378428640027,"vol3":28.79286192567962,"sharpe3":0.8161951782315238,"sortino3":1.1722667905405444,"dd3":-29.69416534413863,"corr3":0.773465782520032,"y2023":47.94,"y2024":23.19,"y2025":12.06,"q1_26":-2.65},{"name":"Trybe","ann3":56.28074991511074,"vol3":26.823302699845808,"sharpe3":1.639561548877808,"sortino3":2.4739457507618257,"dd3":-29.471275620694186,"corr3":0.8482850627841542,"y2023":92.73,"y2024":51.62,"y2025":30.81,"q1_26":-2.72},{"name":"ValueAct Capital","ann3":28.19202636269069,"vol3":20.55767454856786,"sharpe3":1.0963048174710703,"sortino3":1.6040617753085378,"dd3":-26.58756678295029,"corr3":0.8362842910321214,"y2023":51.64,"y2024":29.62,"y2025":7.27,"q1_26":-17.5},{"name":"Anabranch","ann3":53.295346400870656,"vol3":20.930297363510842,"sharpe3":1.9413790000939488,"sortino3":3.042266478611356,"dd3":-19.36015884747781,"corr3":0.7889661905744371,"y2023":79.75,"y2024":43.73,"y2025":39.64,"q1_26":-9.77},{"name":"Viking Global Investors","ann3":24.60292688521674,"vol3":15.68265305946685,"sharpe3":1.198650428218074,"sortino3":1.7591170138500345,"dd3":-17.15260457369283,"corr3":0.9219519103005837,"y2023":34.39,"y2024":15.88,"y2025":24.32,"q1_26":-6.1},{"name":"Adage Capital Partners","ann3":22.20699351945771,"vol3":15.22106510308161,"sharpe3":1.1016528674440855,"sortino3":1.615842085285906,"dd3":-19.949021144354482,"corr3":0.9916199845874362,"y2023":26.17,"y2024":21.8,"y2025":18.85,"q1_26":-2.84},{"name":"Whale Rock","ann3":54.35856564713182,"vol3":29.263699428259383,"sharpe3":1.4840194493442118,"sortino3":2.157164135946603,"dd3":-33.87289836365984,"corr3":0.8499648066670508,"y2023":72.14,"y2024":44.17,"y2025":48.41,"q1_26":-8.37},{"name":"Ratan","ann3":50.4743935377187,"vol3":27.92920197907766,"sharpe3":1.4496068384608591,"sortino3":2.1023583286057503,"dd3":-35.02142546322421,"corr3":0.8470711083047631,"y2023":80.73,"y2024":51.1,"y2025":24.94,"q1_26":-10.82},{"name":"Sharp","ann3":41.33303832406603,"vol3":37.52926953844857,"sharpe3":0.994375288419779,"sortino3":1.4537066025150132,"dd3":-31.5661048852931,"corr3":0.4815283456477749,"y2023":76.68,"y2024":-19.53,"y2025":98.8,"q1_26":-10.93},{"name":"Atreides","ann3":48.43047501086228,"vol3":29.507114448925233,"sharpe3":1.3398962182895522,"sortino3":2.0028131541242584,"dd3":-36.40724824683984,"corr3":0.8526812317610537,"y2023":58.82,"y2024":46.95,"y2025":40.32,"q1_26":-8.36},{"name":"Cyrus","ann3":50.92179159899055,"vol3":35.74787212582657,"sharpe3":1.2065600694399976,"sortino3":2.0203415054705083,"dd3":-26.387564737181812,"corr3":0.3917206846366289,"y2023":31.03,"y2024":-2.98,"y2025":170.8,"q1_26":8.84},{"name":"Eagle Capital Management","ann3":27.24578529005943,"vol3":16.59223149732824,"sharpe3":1.2690767005320354,"sortino3":1.8888217959429567,"dd3":-17.41363094912447,"corr3":0.904447746519076,"y2023":40.04,"y2024":23.94,"y2025":18.8,"q1_26":-6.74},{"name":"Eschler","ann3":38.56931300656714,"vol3":25.43566858352642,"sharpe3":1.2383290008522023,"sortino3":1.8577613822211376,"dd3":-19.19801087398139,"corr3":0.655449814050435,"y2023":24.83,"y2024":19.2,"y2025":79.01,"q1_26":3.64},{"name":"Caxton","ann3":69.29497250798143,"vol3":51.66119088465643,"sharpe3":1.218228629681521,"sortino3":1.671425462738339,"dd3":-47.2356230862174,"corr3":0.3351346054970234,"y2023":122.83,"y2024":55.05,"y2025":40.69,"q1_26":-12.88},{"name":"CastleKnight","ann3":25.174588449598723,"vol3":24.426567477389018,"sharpe3":0.8601154871700403,"sortino3":1.2483832083997717,"dd3":-31.36658315124637,"corr3":0.8454279589431611,"y2023":21.45,"y2024":20.05,"y2025":34.63,"q1_26":6.13},{"name":"General Equity","ann3":141.25919302785357,"vol3":65.1417144321414,"sharpe3":1.608793273502207,"sortino3":2.7569393303225627,"dd3":-40.05863784610186,"corr3":0.5063633028401495,"y2023":207.88,"y2024":162.71,"y2025":74.14,"q1_26":-23.73},{"name":"Greenoaks","ann3":88.37041809834973,"vol3":45.8669503863797,"sharpe3":1.519168535487183,"sortino3":2.339786817532058,"dd3":-36.59132555699861,"corr3":0.6256472925487102,"y2023":69.59,"y2024":142.14,"y2025":63.12,"q1_26":-22.6},{"name":"CAS","ann3":99.89794463034723,"vol3":53.65036915236709,"sharpe3":1.4802296121000782,"sortino3":2.3914634873567833,"dd3":-38.66949815818596,"corr3":0.5762476985065418,"y2023":116.35,"y2024":102.81,"y2025":82.47,"q1_26":-24.03},{"name":"Herald","ann3":27.155464141467277,"vol3":25.924788387826208,"sharpe3":0.8859795816665849,"sortino3":1.283761960733519,"dd3":-29.431637770789337,"corr3":0.8225926002573954,"y2023":25.35,"y2024":21.44,"y2025":35.17,"q1_26":-0.64},{"name":"Hiddenite","ann3":57.26821790836005,"vol3":26.828274782787982,"sharpe3":1.6635321696415493,"sortino3":2.478143071202067,"dd3":-33.08093088154309,"corr3":0.7863136253892202,"y2023":32.29,"y2024":84.02,"y2025":60.03,"q1_26":5.37},{"name":"Oxbow","ann3":38.46057867632313,"vol3":31.92104667911026,"sharpe3":1.0426968117128463,"sortino3":1.5273483429927242,"dd3":-24.96479696834195,"corr3":0.6778856631762744,"y2023":16.69,"y2024":78.5,"y2025":27.59,"q1_26":20.35},{"name":"Jericho","ann3":53.52570674798205,"vol3":26.911040678446668,"sharpe3":1.5687489114339292,"sortino3":2.3329859243009157,"dd3":-31.226379940359838,"corr3":0.8178444816066441,"y2023":53.7,"y2024":76.64,"y2025":33.48,"q1_26":-15.41},{"name":"JAT","ann3":43.21111010466549,"vol3":35.118005023916545,"sharpe3":1.0752368657586608,"sortino3":1.5535375179387498,"dd3":-42.89587377571093,"corr3":0.7935075435024423,"y2023":55.43,"y2024":11.08,"y2025":70.32,"q1_26":-19.85},{"name":"Keywise","ann3":80.89679773746212,"vol3":33.36992455792709,"sharpe3":1.8185995143777456,"sortino3":2.8341613670073915,"dd3":-32.00339210379733,"corr3":0.6557319016731802,"y2023":95.94,"y2024":83.47,"y2025":65.0,"q1_26":-9.19},{"name":"Kohlberg","ann3":70.41052156413758,"vol3":30.7063454426942,"sharpe3":1.7508843306459982,"sortino3":2.9415033400034267,"dd3":-26.909977272823937,"corr3":0.5897404540574706,"y2023":133.58,"y2024":30.9,"y2025":62.15,"q1_26":4.07},{"name":"Madison Avenue","ann3":44.316924044508795,"vol3":25.44794460812187,"sharpe3":1.398358443112395,"sortino3":2.2184779369099763,"dd3":-19.30860391570786,"corr3":0.6336219181338851,"y2023":26.53,"y2024":29.24,"y2025":84.03,"q1_26":12.94},{"name":"Metavasi","ann3":54.13149245594293,"vol3":29.41332114350353,"sharpe3":1.4728198170811713,"sortino3":2.1991364760591208,"dd3":-33.462734360684436,"corr3":0.7855535281705631,"y2023":54.01,"y2024":73.69,"y2025":37.09,"q1_26":-26.68},{"name":"Moerus","ann3":31.89681227460104,"vol3":21.78586393421184,"sharpe3":1.1787917465728086,"sortino3":1.6757501877944316,"dd3":-24.571174605758962,"corr3":0.7066902785714476,"y2023":39.96,"y2024":35.85,"y2025":20.79,"q1_26":11.94},{"name":"Monarch Alternative","ann3":125.05038346639527,"vol3":56.4478382827314,"sharpe3":1.632991500189497,"sortino3":2.943354535821302,"dd3":-26.12771954283707,"corr3":0.3466558354119358,"y2023":63.03,"y2024":60.51,"y2025":336.8,"q1_26":5.22},{"name":"Nokomis","ann3":37.939359700147165,"vol3":27.02451598964169,"sharpe3":1.1636897783025653,"sortino3":1.751939105210855,"dd3":-23.62750339198193,"corr3":0.6210744184339341,"y2023":28.51,"y2024":39.19,"y2025":46.9,"q1_26":5.15},{"name":"KPS","ann3":108.97301253911147,"vol3":47.83738316171214,"sharpe3":1.6937517717317263,"sortino3":2.6921008019611623,"dd3":-36.114384997763224,"corr3":0.6017127952607225,"y2023":127.63,"y2024":144.79,"y2025":64.19,"q1_26":-24.69},{"name":"Quantum Private","ann3":31.029564528040222,"vol3":19.76693879856815,"sharpe3":1.2434737875607444,"sortino3":1.8482103380531671,"dd3":-24.54367251235452,"corr3":0.955198776639688,"y2023":48.95,"y2024":30.51,"y2025":15.82,"q1_26":-4.73},{"name":"Segra","ann3":36.65014145088872,"vol3":47.44278878524353,"sharpe3":0.8030107409205367,"sortino3":1.1980934477434566,"dd3":-47.881122824088166,"corr3":0.4265900782338359,"y2023":68.55,"y2024":-2.04,"y2025":54.71,"q1_26":21.42},{"name":"Hel Ved","ann3":26.576062744235717,"vol3":33.16450309462053,"sharpe3":0.7430095975248898,"sortino3":1.080995906196772,"dd3":-37.89480010907211,"corr3":0.7300943419221138,"y2023":15.48,"y2024":45.84,"y2025":20.51,"q1_26":0.15},{"name":"Thrive","ann3":125.87409536049448,"vol3":55.36849853109606,"sharpe3":1.675812265122705,"sortino3":2.5984886172458967,"dd3":-41.230658926247486,"corr3":0.598736128163307,"y2023":123.33,"y2024":195.72,"y2025":74.97,"q1_26":-32.48}],"idx":{"QQQ":{"ann3":32.880838194653975,"sharpe3":1.3029051865349164,"dd3":-22.76831334844868,"vol3":19.98194459215443,"corr3":0.9482242128720724,"y2023":54.86,"y2024":25.58,"y2025":20.77,"q1_26":-5.93},"SPY":{"ann3":22.841223382787778,"sharpe3":1.1279051071044814,"dd3":-18.755220835437232,"vol3":15.34328190407124,"corr3":1.0,"y2023":26.18,"y2024":24.89,"y2025":17.72,"q1_26":-4.37}}};
+const mi = s => String(s).replace(/-/g,'\u2212');
+const pct = v => mi((v*100).toFixed(1)) + '%';
+const pct0 = v => mi((v*100).toFixed(0)) + '%';
+const num = v => mi(v.toFixed(2));
+
+/* ---- verdict tiles ---- */
+const beatC = FUNDS.filter(f=>f.excess_cagr>0).length/FUNDS.length;
+const beatS = FUNDS.filter(f=>f.sharpe>f.bench_sharpe).length/FUNDS.length;
+const beatD = FUNDS.filter(f=>f.max_drawdown>f.bench_maxdd).length/FUNDS.length;
+const tiles = [
+  {lab:'Equal-weight composite CAGR', val:pct(COMP.composite.cagr),
+   ref:'QQQ '+pct(COMP.qqq.cagr), c:'var(--beat)'},
+  {lab:'Composite Sharpe', val:num(COMP.composite.sharpe),
+   ref:'QQQ '+num(COMP.qqq.sharpe), c:'var(--beat)'},
+  {lab:'Funds beating QQQ on CAGR', val:pct0(beatC),
+   ref:pct0(beatS)+' on Sharpe', c:'var(--beat)'},
+  {lab:'Funds with a shallower drawdown', val:pct0(beatD),
+   ref:'median −30.3% vs QQQ −22.8%', c:'var(--trail)'}
+];
+document.getElementById('tiles').innerHTML = tiles.map(t=>`
+  <div class="tile"><div class="lab">${t.lab}</div>
+  <div class="val" style="color:${t.c}">${t.val}</div>
+  <div class="ref"><i class="swatch" style="background:${t.c}"></i>${t.ref}</div></div>`).join('');
+
+/* ---- scatters ---- */
+function scatter(id, xKey, xLabel, benchX, xFmt){
+  const W=460,H=330,L=46,R=14,T=12,B=44;
+  const xs=FUNDS.map(f=>Math.abs(f[xKey])).concat([Math.abs(benchX)]);
+  const ys=FUNDS.map(f=>f.cagr).concat([COMP.qqq.cagr]);
+  const x0=0, x1=Math.max(...xs)*1.06;
+  const y0=Math.min(0,Math.min(...ys))*1.1, y1=Math.max(...ys)*1.06;
+  const sx=v=>L+(v-x0)/(x1-x0)*(W-L-R);
+  const sy=v=>H-B-(v-y0)/(y1-y0)*(H-T-B);
+  const xt=ticks(x0,x1,5), yt=ticks(y0,y1,5);
+  let s='';
+  yt.forEach(v=>{s+=`<line class="gridline" x1="${L}" x2="${W-R}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}"/>`;
+    s+=`<text class="tick" x="${L-8}" y="${(sy(v)+3.2).toFixed(1)}" text-anchor="end">${(v*100).toFixed(0)}%</text>`;});
+  xt.forEach(v=>{s+=`<text class="tick" x="${sx(v).toFixed(1)}" y="${H-B+16}" text-anchor="middle">${xFmt(v)}</text>`;});
+  s+=`<line class="axis" x1="${L}" x2="${W-R}" y1="${sy(y0>0?y0:0).toFixed(1)}" y2="${sy(y0>0?y0:0).toFixed(1)}"/>`;
+  s+=`<text class="axlabel" x="${L+(W-L-R)/2}" y="${H-6}" text-anchor="middle">${xLabel}</text>`;
+  s+=`<text class="axlabel" transform="translate(11 ${T+(H-T-B)/2}) rotate(-90)" text-anchor="middle">CAGR</text>`;
+  FUNDS.forEach(f=>{
+    const up=f.excess_cagr>0;
+    s+=`<circle class="dot" r="4.2" cx="${sx(Math.abs(f[xKey])).toFixed(1)}" cy="${sy(f.cagr).toFixed(1)}"
+        fill="${up?'var(--beat)':'var(--trail)'}" fill-opacity=".82"
+        data-f="${esc(f.fund)}" data-a="CAGR ${pct(f.cagr)} · Sharpe ${num(f.sharpe)}"
+        data-b="${xLabel} ${xFmt(Math.abs(f[xKey]))} · vs QQQ ${f.excess_cagr>0?'+':''}${pct(f.excess_cagr)}"/>`;
+  });
+  const bx=sx(Math.abs(benchX)), by=sy(COMP.qqq.cagr);
+  s+=`<path class="benchmark" d="M${(bx-7).toFixed(1)} ${by.toFixed(1)}h14M${bx.toFixed(1)} ${(by-7).toFixed(1)}v14"/>`;
+  s+=`<text class="benchlab" x="${(bx+10).toFixed(1)}" y="${(by-9).toFixed(1)}">QQQ</text>`;
+  document.getElementById(id).innerHTML=s;
+}
+function ticks(a,b,n){const st=(b-a)/n,out=[];for(let i=0;i<=n;i++)out.push(a+st*i);return out;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+scatter('c1','vol','Volatility',COMP.qqq.vol,v=>(v*100).toFixed(0)+'%');
+scatter('c2','max_drawdown','Max drawdown',COMP.qqq.max_drawdown,v=>'−'+(v*100).toFixed(0)+'%');
+
+const tip=document.getElementById('tip');
+document.addEventListener('mouseover',e=>{
+  const d=e.target.closest('.dot'); if(!d)return;
+  tip.innerHTML=`<b>${d.dataset.f}</b><br>${d.dataset.a}<br>${d.dataset.b}`;
+  tip.style.opacity=1;
+});
+document.addEventListener('mousemove',e=>{
+  if(tip.style.opacity!=='1')return;
+  const p=12,w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.min(e.clientX+p,innerWidth-w-8)+'px';
+  tip.style.top=Math.max(8,e.clientY-h-p)+'px';
+});
+document.addEventListener('mouseout',e=>{if(e.target.closest('.dot'))tip.style.opacity=0;});
+
+
+/* ---- survey comparison ---- */
+const sv = CMP.survey, myx = CMP.mine, IDX = CMP.idx;
+const peco = sv.find(f=>f.rank===2);
+const pecoMine = myx.find(f=>f.name==='Peconic');
+const f1 = v => v==null?'NA':mi(v.toFixed(2))+'%';
+const f2 = v => v==null?'NA':mi(v.toFixed(2));
+const hhRows = [
+  ['2023', f1(peco.y2023), f1(pecoMine.y2023)],
+  ['2024', f1(peco.y2024), f1(pecoMine.y2024)],
+  ['2025', f1(peco.y2025), f1(pecoMine.y2025)],
+  ['1Q 2026', f1(peco.q1_26), f1(pecoMine.q1_26)],
+  ['3-year annualised to 2025', f1(peco.ann3), f1(pecoMine.ann3)],
+  ['Worst drawdown', f1(peco.dd5)+' (5y)', f1(pecoMine.dd3)+' (3y)'],
+  ['Sharpe', f2(peco.sharpe5)+' (5y)', f2(pecoMine.sharpe3)+' (3y)'],
+  ['Correlation to S&P 500', f2(peco.corr5)+' (5y)', f2(pecoMine.corr3)+' (3y)']
+];
+document.getElementById('hh').innerHTML =
+  '<div class="hhead l">Peconic Grenadier · survey rank 2</div>'
+  +'<div class="hhead">Reported fund<br>net of fees</div>'
+  +'<div class="hhead">13F copy-trade<br>gross, long-only</div>'
+  + hhRows.map(r=>`<div class="hrow"><div class="hlab">${r[0]}</div>`
+      +`<div class="hv">${r[1]}</div><div class="hv mine">${r[2]}</div></div>`).join('');
+
+/* scatter: 3y return vs worst drawdown, replicas + survey funds + indices */
+(function(){
+  const W=900,H=400,L=54,R=18,T=14,B=48;
+  const pts=[];
+  myx.forEach(f=>pts.push({x:Math.abs(f.dd3),y:f.ann3,n:f.name,k:'r',
+    t:`3Y ann ${f1(f.ann3)} · DD ${f1(f.dd3)} · Sharpe ${f2(f.sharpe3)}`}));
+  sv.forEach(f=>{if(f.dd5!=null)pts.push({x:Math.abs(f.dd5),y:f.ann3,n:f.name,k:'s',
+    t:`${f.strategy} · 3Y ann ${f1(f.ann3)} · worst DD 5y ${f1(f.dd5)}`});});
+  const idx=[{x:Math.abs(IDX.QQQ.dd3),y:IDX.QQQ.ann3,n:'QQQ'},
+             {x:Math.abs(IDX.SPY.dd3),y:IDX.SPY.ann3,n:'S&P 500'}];
+  const xs=pts.concat(idx).map(p=>p.x), ys=pts.concat(idx).map(p=>p.y);
+  const x1=Math.max(...xs)*1.06, y0=Math.min(0,Math.min(...ys)), y1=Math.max(...ys)*1.06;
+  const sx=v=>L+v/x1*(W-L-R), sy=v=>H-B-(v-y0)/(y1-y0)*(H-T-B);
+  let g='';
+  ticks(y0,y1,6).forEach(v=>{g+=`<line class="gridline" x1="${L}" x2="${W-R}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}"/>`
+    +`<text class="tick" x="${L-8}" y="${(sy(v)+3.2).toFixed(1)}" text-anchor="end">${v.toFixed(0)}%</text>`;});
+  ticks(0,x1,6).forEach(v=>{g+=`<text class="tick" x="${sx(v).toFixed(1)}" y="${H-B+16}" text-anchor="middle">−${v.toFixed(0)}%</text>`;});
+  g+=`<line class="axis" x1="${L}" x2="${W-R}" y1="${sy(y0).toFixed(1)}" y2="${sy(y0).toFixed(1)}"/>`;
+  g+=`<text class="axlabel" x="${L+(W-L-R)/2}" y="${H-8}" text-anchor="middle">Worst drawdown</text>`;
+  g+=`<text class="axlabel" transform="translate(13 ${T+(H-T-B)/2}) rotate(-90)" text-anchor="middle">3-year annualised return</text>`;
+  pts.filter(p=>p.k==='r').forEach(p=>{
+    g+=`<circle class="dot" r="4" cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}"
+      fill="var(--beat)" fill-opacity=".55" data-f="${esc(p.n)}" data-a="${esc(p.t)}" data-b="13F copy-trade replica"/>`;});
+  pts.filter(p=>p.k==='s').forEach(p=>{
+    const X=sx(p.x),Y=sy(p.y),r=6;
+    g+=`<path class="dot" d="M${X.toFixed(1)} ${(Y-r).toFixed(1)}l${r} ${r}l${-r} ${r}l${-r} ${-r}z"
+      fill="var(--trail)" data-f="${esc(p.n)}" data-a="${esc(p.t)}" data-b="Survey fund, net of fees"/>`;});
+  idx.forEach(p=>{const X=sx(p.x),Y=sy(p.y);
+    g+=`<path class="benchmark" d="M${(X-7).toFixed(1)} ${Y.toFixed(1)}h14M${X.toFixed(1)} ${(Y-7).toFixed(1)}v14"/>`
+      +`<text class="benchlab" x="${(X+10).toFixed(1)}" y="${(Y-9).toFixed(1)}">${p.n}</text>`;});
+  document.getElementById('c3').innerHTML=g;
+})();
+
+/* survey table */
+document.getElementById('stbody').innerHTML =
+  sv.map(f=>`<tr>
+    <td>${f.rank}. ${esc(f.name)}</td>
+    <td class="reason">${esc(f.strategy)}</td>
+    <td>${f1(f.y2023)}</td><td>${f1(f.y2024)}</td><td>${f1(f.y2025)}</td><td>${f1(f.q1_26)}</td>
+    <td>${f1(f.ann3)}</td><td>${f1(f.ann5)}</td><td>${f1(f.dd5)}</td>
+    <td>${f2(f.sharpe5)}</td><td>${f2(f.corr5)}</td>
+    <td class="reason"><span class="repl ${f.repl}">${f.repl}</span> ${esc(f.reason)}</td></tr>`).join('')
+  + CMP.bench.map(b=>`<tr class="benchrow"><td>${esc(b.name)}</td><td class="reason">Index</td>
+    <td>${f1(b.y2023)}</td><td>${f1(b.y2024)}</td><td>${f1(b.y2025)}</td><td>${f1(b.q1_26)}</td>
+    <td>${f1(b.ann3)}</td><td>${f1(b.ann5)}</td><td>${f1(b.dd5)}</td>
+    <td>${f2(b.sharpe5)}</td><td>${f2(b.corr5)}</td><td class="reason">—</td></tr>`).join('')
+  + `<tr class="benchrow"><td>This study · median replica</td><td class="reason">13F copy-trade</td>
+     <td>${f1(med(myx,'y2023'))}</td><td>${f1(med(myx,'y2024'))}</td><td>${f1(med(myx,'y2025'))}</td>
+     <td>${f1(med(myx,'q1_26'))}</td><td>${f1(med(myx,'ann3'))}</td><td>NA</td>
+     <td>${f1(med(myx,'dd3'))} (3y)</td><td>${f2(med(myx,'sharpe3'))} (3y)</td>
+     <td>${f2(med(myx,'corr3'))} (3y)</td><td class="reason">87 replicas with a full 2023–25 record</td></tr>`;
+function med(a,k){const v=a.map(x=>x[k]).filter(x=>x!=null).sort((p,q)=>p-q);
+  const n=v.length; return n?(n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2):null;}
+
+/* ---- table ---- */
+const COLS=[
+ {k:'fund',t:'Fund',f:(v,r)=>esc(v)
+   +(r.reliable?'':'<span class="flag">low cover</span>')
+   +(r.years<3?'<span class="flag">short '+r.years.toFixed(1)+'y</span>':'')},
+ {k:'quarters',t:'Qtrs',f:v=>v},
+ {k:'avg_names',t:'Names',f:v=>v.toFixed(0)},
+ {k:'cagr',t:'CAGR',f:v=>pct(v)},
+ {k:'vol',t:'Vol',f:v=>pct(v)},
+ {k:'sharpe',t:'Sharpe',f:v=>num(v)},
+ {k:'sortino',t:'Sortino',f:v=>num(v)},
+ {k:'max_drawdown',t:'Max DD',f:v=>pct(v)},
+ {k:'excess_cagr',t:'vs QQQ',f:v=>`<span class="chip ${v>0?'up':'dn'}">${v>0?'+':''}${pct(v)}</span>`},
+ {k:'coverage',t:'Cover',f:v=>pct0(v)}
+];
+let sortK='sharpe',sortDir=-1,onlyRel=true,onlyFull=false,query='';
+document.getElementById('hrow').innerHTML=COLS.map(c=>
+  `<th data-k="${c.k}" tabindex="0" role="button">${c.t} <span class="arr"></span></th>`).join('');
+function view(){
+  return FUNDS.filter(f=>(!onlyRel||f.reliable)&&(!onlyFull||f.full_history)
+    &&(!query||f.fund.toLowerCase().includes(query)))
+   .sort((a,b)=>{const x=a[sortK],y=b[sortK];
+     return typeof x==='string'?x.localeCompare(y)*sortDir*-1:(x-y)*sortDir;});
+}
+function render(){
+  const rows=view();
+  document.getElementById('tbody').innerHTML=rows.map(r=>'<tr>'+COLS.map(c=>
+    `<td>${c.f(r[c.k],r)}</td>`).join('')+'</tr>').join('');
+  document.getElementById('count').textContent=`${rows.length} of ${FUNDS.length} funds`;
+  document.querySelectorAll('#hrow th').forEach(th=>{
+    const on=th.dataset.k===sortK;
+    th.querySelector('.arr').textContent=on?(sortDir<0?'▼':'▲'):'';
+    if(on)th.setAttribute('aria-sort',sortDir<0?'descending':'ascending');
+    else th.removeAttribute('aria-sort');
+  });
+}
+function setSort(k){if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=k==='fund'?1:-1;}render();}
+document.getElementById('hrow').addEventListener('click',e=>{
+  const th=e.target.closest('th'); if(th)setSort(th.dataset.k);});
+document.getElementById('hrow').addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();const th=e.target.closest('th');if(th)setSort(th.dataset.k);}});
+document.getElementById('q').addEventListener('input',e=>{query=e.target.value.toLowerCase();render();});
+function bindToggle(id,get,set){const b=document.getElementById(id);
+  b.addEventListener('click',()=>{set(!get());b.setAttribute('aria-pressed',String(get()));render();});}
+bindToggle('tReliable',()=>onlyRel,v=>onlyRel=v);
+bindToggle('tFull',()=>onlyFull,v=>onlyFull=v);
+render();
+</script>
+
+</body></html>
