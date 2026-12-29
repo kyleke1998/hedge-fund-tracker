@@ -117,6 +117,12 @@ function LegendRow({
       <td className={cn("py-1 px-2 text-right whitespace-nowrap", toneClass(series.cumReturn))}>
         {pctFrac(series.cumReturn)}
       </td>
+      <td className="py-1 px-2 text-right whitespace-nowrap">
+        {series.cagr == null ? "—" : pctFrac(series.cagr)}
+      </td>
+      <td className="py-1 px-2 text-right whitespace-nowrap">
+        {series.sharpe == null ? "—" : series.sharpe.toFixed(2)}
+      </td>
       <td
         className={cn(
           "py-1 px-2 text-right whitespace-nowrap",
@@ -187,7 +193,7 @@ export default function StrategyPerformance() {
       <PageHeader
         title="Strategy Performance"
         icon={LineChartIcon}
-        description="A descriptive backtest of each consensus screen, rebalanced quarterly and held to the next window, against the S&P 500."
+        description="A descriptive backtest of each consensus screen, rebalanced quarterly and held to the next window, against QQQ."
       />
 
       <div className="rounded-lg border border-warning/20 bg-warning/5 p-4 flex gap-3 items-start">
@@ -205,10 +211,9 @@ export default function StrategyPerformance() {
               already known to have done well.
             </li>
             <li>
-              <span className="font-medium text-foreground">One regime, no down quarter.</span> The
-              sample is a handful of consecutive rising quarters. A high-beta basket of mid-cap
-              institutional names beats a cap-weighted index in that environment almost by
-              construction — which is why even the deliberately contrarian Decreasing screen does.
+              <span className="font-medium text-foreground">Screens are sensitive.</span> A few
+              filings or prices more or less swap names in a 30-stock screen and can move a
+              multi-year total a long way, so the order of the strategies is not reliable.
             </li>
             <li>
               <span className="font-medium text-foreground">No costs, no dividends.</span> Price
@@ -236,8 +241,8 @@ export default function StrategyPerformance() {
               {windows === 1 ? "" : "s"}
             </p>
             <p className="max-w-3xl">
-              A tiny, single-regime sample, using a fund roster preselected on past performance.
-              These results describe this window; they do not establish an investing edge.{" "}
+              A fund roster preselected on past performance. These results describe this window;
+              they do not establish an investing edge.{" "}
               <FaqLink item="how-strategy-performance-is-backtested">
                 Backtest method &amp; limits
               </FaqLink>
@@ -257,7 +262,13 @@ export default function StrategyPerformance() {
                         Return
                       </th>
                       <th scope="col" className="text-right py-1 px-2">
-                        vs S&amp;P (pp)
+                        CAGR
+                      </th>
+                      <th scope="col" className="text-right py-1 px-2">
+                        Sharpe
+                      </th>
+                      <th scope="col" className="text-right py-1 px-2">
+                        vs QQQ (pp)
                       </th>
                       <th scope="col" className="text-right py-1 px-2 hidden sm:table-cell">
                         Vol (qtr)
@@ -289,13 +300,14 @@ export default function StrategyPerformance() {
                 </table>
               </TableFrame>
               <p className="px-3 pt-2 text-xs text-muted-foreground">
-                Excess is in percentage points (pp). Volatility is the variation in quarterly
-                returns, not annualized. Beats counts windows ahead of the S&amp;P 500.
+                Excess is in percentage points (pp). Sharpe is over 3-month T-bills. Volatility is
+                the variation in quarterly returns, not annualized. Beats counts windows ahead of
+                QQQ.
               </p>
               <p className="px-3 pb-3 pt-2 text-xs text-muted-foreground">
                 {focusedSeries ? (
                   <>
-                    Showing {focusedSeries.label} against the S&amp;P 500.{" "}
+                    Showing {focusedSeries.label} against QQQ.{" "}
                     <button
                       type="button"
                       onClick={() => setFocused(null)}
@@ -305,7 +317,7 @@ export default function StrategyPerformance() {
                     </button>
                   </>
                 ) : (
-                  "Select a strategy to isolate it against the S&P 500 and see its holdings."
+                  "Select a strategy to isolate it against QQQ and see its holdings."
                 )}
               </p>
             </Panel>
@@ -373,11 +385,11 @@ export default function StrategyPerformance() {
                 <span className={toneClass(focusedSeries.excessPp)}>
                   {pp(focusedSeries.excessPp)}
                 </span>{" "}
-                vs the S&amp;P 500 ({pctFrac(focusedSeries.cumReturn)} against{" "}
+                vs QQQ ({pctFrac(focusedSeries.cumReturn)} against{" "}
                 {benchmark ? pctFrac(benchmark.cumReturn) : "—"}).
               </>
             ) : (
-              <>All strategies shown against the S&amp;P 500 benchmark in grey.</>
+              <>All strategies shown against QQQ benchmark in grey.</>
             )}
           </p>
 

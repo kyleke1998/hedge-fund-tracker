@@ -77,6 +77,45 @@
       "Portfolio_Pct_Rank": 99,
       "Fund_Concentration_Ratio": 0.0,
       "Shares_Delta_Pct": 0.0
+    },
+    {
+      "Fund": "FundX",
+      "Ticker": "DDD",
+      "Company": "Delta",
+      "Shares": 10,
+      "Delta_Shares": 0,
+      "Value": 100,
+      "Delta_Value": 0,
+      "Portfolio_Pct": 1.0,
+      "Portfolio_Pct_Rank": 20,
+      "Fund_Concentration_Ratio": 30.0,
+      "Shares_Delta_Pct": 0.0
+    },
+    {
+      "Fund": "FundY",
+      "Ticker": "DDD",
+      "Company": "Delta",
+      "Shares": 10,
+      "Delta_Shares": 0,
+      "Value": 100,
+      "Delta_Value": 0,
+      "Portfolio_Pct": 2.0,
+      "Portfolio_Pct_Rank": 20,
+      "Fund_Concentration_Ratio": 30.0,
+      "Shares_Delta_Pct": 0.0
+    },
+    {
+      "Fund": "FundZ",
+      "Ticker": "DDD",
+      "Company": "Delta",
+      "Shares": 10,
+      "Delta_Shares": 0,
+      "Value": 100,
+      "Delta_Value": 0,
+      "Portfolio_Pct": 12.0,
+      "Portfolio_Pct_Rank": 20,
+      "Fund_Concentration_Ratio": 30.0,
+      "Shares_Delta_Pct": 0.0
     }
   ],
   "expected": {
@@ -85,6 +124,7 @@
       "totalDeltaValue": 1500.0,
       "maxPortfolioPct": 5.0,
       "avgPortfolioPct": 3.5,
+      "medianPortfolioPct": 3.5,
       "buyerCount": 2.0,
       "sellerCount": 0.0,
       "holderCount": 2.0,
@@ -102,6 +142,7 @@
       "totalDeltaValue": -800.0,
       "maxPortfolioPct": 0.0,
       "avgPortfolioPct": 0.0,
+      "medianPortfolioPct": 0.0,
       "buyerCount": 0.0,
       "sellerCount": 1.0,
       "holderCount": 0.0,
@@ -119,6 +160,7 @@
       "totalDeltaValue": 500.0,
       "maxPortfolioPct": 10.0,
       "avgPortfolioPct": 10.0,
+      "medianPortfolioPct": 10.0,
       "buyerCount": 1.0,
       "sellerCount": 0.0,
       "holderCount": 1.0,
@@ -130,6 +172,24 @@
       "ownershipDeltaAvg": 0.0,
       "fundConcentrationAvg": 50.0,
       "delta": "Infinity"
+    },
+    "DDD": {
+      "totalValue": 300.0,
+      "totalDeltaValue": 0.0,
+      "maxPortfolioPct": 12.0,
+      "avgPortfolioPct": 5.0,
+      "medianPortfolioPct": 2.0,
+      "buyerCount": 0.0,
+      "sellerCount": 0.0,
+      "holderCount": 3.0,
+      "newHolderCount": 0.0,
+      "closeCount": 0.0,
+      "highConvictionCount": 0.0,
+      "netBuyers": 0.0,
+      "buyerSellerRatio": "Infinity",
+      "ownershipDeltaAvg": 0.0,
+      "fundConcentrationAvg": 30.0,
+      "delta": 0.0
     }
   }
 }

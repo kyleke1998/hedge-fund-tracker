@@ -15,7 +15,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useSortState } from "@/hooks/useSortState";
 import { getFundPerformanceRows } from "@/lib/dataService";
-import { rankFunds, sortRanking, type RankedFund, type RankingKey } from "@/lib/fundRanking";
+import {
+  MIN_HISTORY_QUARTERS,
+  rankFunds,
+  sortRanking,
+  type RankedFund,
+  type RankingKey,
+} from "@/lib/fundRanking";
 import { RANKING_PAGE } from "@/lib/pageMeta";
 import { pctFrac, pp } from "@/lib/performanceFormat";
 import { toneClass } from "@/lib/tone";
@@ -23,13 +29,19 @@ import { canonicalUrl } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 const CONSISTENCY_HELP =
-  "Average quarterly lead over the S&P 500 divided by how much that lead varies. Higher means the fund beat the index steadily rather than in one burst.";
+  "Average quarterly lead over QQQ divided by how much that lead varies. Higher means the fund beat the index steadily rather than in one burst.";
 
-const consistencyLabel = (value: number | null) => (value === null ? "—" : value.toFixed(2));
+const CAGR_HELP =
+  "Return per year over the quarters measured. Funds cover different periods, so compare with care.";
+const SHARPE_HELP =
+  "Quarterly return above 3-month T-bills divided by how much it varies, annualized.";
+
+const ratioLabel = (value: number | null) => (value === null ? "—" : value.toFixed(2));
+const cagrLabel = (value: number | null) => (value === null ? "—" : pctFrac(value));
 
 /**
  * The fund's return as a bar scaled to the best return on the board, with a
- * tick where the S&P 500 lands: distance from the tick is the lead or lag.
+ * tick where QQQ lands: distance from the tick is the lead or lag.
  */
 function ReturnBar({ value, max, benchmark }: { value: number; max: number; benchmark: number }) {
   const scale = (v: number) => `${Math.min(100, Math.max(0, (v / max) * 100))}%`;
@@ -66,8 +78,8 @@ function PartialFlag({ fund, window }: { fund: RankedFund; window: number }) {
       </TooltipTrigger>
       <TooltipContent className="max-w-[260px] text-xs font-normal leading-relaxed">
         {label}: a missing quarter or a starting 13F with no measurable long equity has no return.
-        These are fewer observed quarters, not necessarily consecutive. The S&amp;P 500 excess
-        comparison uses only those same quarters.
+        These are fewer observed quarters, not necessarily consecutive. The QQQ excess comparison
+        uses only those same quarters.
       </TooltipContent>
     </Tooltip>
   );
@@ -104,7 +116,7 @@ export default function FundRanking() {
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["fundRanking"],
-    queryFn: async () => rankFunds(await getFundPerformanceRows()),
+    queryFn: async () => rankFunds(await getFundPerformanceRows(), MIN_HISTORY_QUARTERS),
     staleTime: 10 * 60 * 1000,
   });
   const { sortKey, sortDir, columnSort } = useSortState<RankingKey>("cumReturn", "desc", "ranking");
@@ -124,7 +136,7 @@ export default function FundRanking() {
       <PageHeader
         title={RANKING_PAGE.heading}
         icon={Trophy}
-        description="Estimated cumulative returns of tracked funds' 13F holdings against the S&P 500, not certified fund returns."
+        description="Estimated cumulative returns of tracked funds' 13F holdings against QQQ, not certified fund returns."
       />
 
       {isError ? (
@@ -132,7 +144,7 @@ export default function FundRanking() {
       ) : isLoading ? (
         <LoadingState message="Loading ranking…" />
       ) : !ranking || ranking.funds.length === 0 ? (
-        <EmptyState padding="sm" title="No fund has a measurable return estimate yet." />
+        <EmptyState padding="sm" title="No fund has ten years of return estimates yet." />
       ) : (
         <>
           <div className="space-y-2 border-y border-border py-3 text-sm text-muted-foreground">
@@ -140,10 +152,12 @@ export default function FundRanking() {
               {first} → {last} · {windowSize} observed quarter{windowSize === 1 ? "" : "s"}
             </p>
             <p className="max-w-3xl">
+              Only funds with at least ten years ({MIN_HISTORY_QUARTERS} quarters) of estimates are
+              listed.{" "}
               {partialCount > 0
                 ? `${partialCount} of ${ranking.funds.length} funds have partial windows; compare their excess (pp) over the same observed quarters. `
                 : "All funds have estimates for the full window. "}
-              A short sample from a roster selected on past performance does not establish skill.{" "}
+              A roster selected on past performance does not establish skill.{" "}
               <FaqLink item="how-funds-are-selected">Fund selection</FaqLink>
               <span className="ml-2 inline-flex items-center gap-1 align-middle">
                 <InfoTooltip text="Each estimate prices the starting 13F book (top 100 positions) to the next quarter end. It excludes dividends, fees, shorts, options and trades within the quarter. Unpriced holdings count as flat. Partial windows need not be consecutive." />
@@ -171,10 +185,18 @@ export default function FundRanking() {
                         className="w-56"
                       />
                       <ColumnHeader
-                        label="vs S&P 500 (pp)"
+                        label="CAGR"
                         align="right"
-                        sort={columnSort("excess")}
+                        tooltip={CAGR_HELP}
+                        sort={columnSort("cagr")}
                       />
+                      <ColumnHeader
+                        label="Sharpe"
+                        align="right"
+                        tooltip={SHARPE_HELP}
+                        sort={columnSort("sharpe")}
+                      />
+                      <ColumnHeader label="vs QQQ (pp)" align="right" sort={columnSort("excess")} />
                       <ColumnHeader
                         label="Quarters ahead"
                         align="right"
@@ -215,6 +237,15 @@ export default function FundRanking() {
                             benchmark={f.cumReturn - f.excess}
                           />
                         </td>
+                        <td
+                          className={cn(
+                            "px-3 py-1.5 text-right",
+                            f.cagr !== null && toneClass(f.cagr),
+                          )}
+                        >
+                          {cagrLabel(f.cagr)}
+                        </td>
+                        <td className="px-3 py-1.5 text-right">{ratioLabel(f.sharpe)}</td>
                         <td className={cn("px-3 py-1.5 text-right", toneClass(f.excess))}>
                           {pp(f.excess * 100)}
                         </td>
@@ -224,9 +255,7 @@ export default function FundRanking() {
                         <td className={cn("px-3 py-1.5 text-right", toneClass(f.worstQuarter))}>
                           {pctFrac(f.worstQuarter)}
                         </td>
-                        <td className="px-3 py-1.5 text-right">
-                          {consistencyLabel(f.consistency)}
-                        </td>
+                        <td className="px-3 py-1.5 text-right">{ratioLabel(f.consistency)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -262,9 +291,19 @@ export default function FundRanking() {
                         max={best}
                         benchmark={f.cumReturn - f.excess}
                       />
-                      <dl className="mt-2 grid grid-cols-4 gap-2 text-xs tabular-nums">
+                      <dl className="mt-2 grid grid-cols-3 gap-2 text-xs tabular-nums">
                         <div>
-                          <dt className="text-muted-foreground">vs S&amp;P</dt>
+                          <dt className="text-muted-foreground">CAGR</dt>
+                          <dd className={f.cagr === null ? undefined : toneClass(f.cagr)}>
+                            {cagrLabel(f.cagr)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted-foreground">Sharpe</dt>
+                          <dd>{ratioLabel(f.sharpe)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted-foreground">vs QQQ</dt>
                           <dd className={toneClass(f.excess)}>{pp(f.excess * 100)}</dd>
                         </div>
                         <div>
@@ -279,7 +318,7 @@ export default function FundRanking() {
                         </div>
                         <div>
                           <dt className="text-muted-foreground">Consist.</dt>
-                          <dd>{consistencyLabel(f.consistency)}</dd>
+                          <dd>{ratioLabel(f.consistency)}</dd>
                         </div>
                       </dl>
                     </li>
@@ -290,7 +329,8 @@ export default function FundRanking() {
           </Panel>
 
           <p className="status-line border-t border-border pt-3 text-muted-foreground">
-            S&amp;P 500 <span className={toneClass(benchmark)}>{pctFrac(benchmark)}</span> over{" "}
+            QQQ <span className={toneClass(benchmark)}>{pctFrac(benchmark)}</span> (CAGR{" "}
+            {cagrLabel(ranking.benchmarkCagr)}, Sharpe {ratioLabel(ranking.benchmarkSharpe)}) over{" "}
             {ranking.quarters.length} quarters; {ahead} of {ranking.funds.length} funds ahead on
             their observed quarters.
           </p>

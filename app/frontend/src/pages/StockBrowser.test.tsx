@@ -77,6 +77,7 @@ function completedAnalysis(): StockQuarterAnalysis {
     totalDeltaValue: 10_000,
     maxPortfolioPct: 10,
     avgPortfolioPct: 5,
+    medianPortfolioPct: 5,
     buyerCount: 8,
     sellerCount: 1,
     holderCount: 10,

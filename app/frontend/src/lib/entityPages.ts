@@ -250,11 +250,10 @@ function renderTrackRecord(track: readonly TrackPoint[]): string {
   const first = track[0];
   const last = track.at(-1);
   if (!first || !last) return "";
-  const versus =
-    last.indexCum === null ? "" : ` against ${signedPct(last.indexCum)} for the S&amp;P 500`;
+  const versus = last.indexCum === null ? "" : ` against ${signedPct(last.indexCum)} for QQQ`;
   const summary =
     `Since ${quarterLabel(first.quarter)} the disclosed positions returned an estimated ${signedPct(last.fundCum)}${versus}. ` +
-    "Price-only return of the fund's top 100 US longs at each quarter start, vs the S&amp;P 500 over the same windows. " +
+    "Price-only return of the fund's top 100 US longs at each quarter start, vs QQQ over the same windows. " +
     "Not the fund's actual return (no trades, fees, shorts, derivatives, cash).";
   const rows = track.map((p) => [
     quarterLabel(p.quarter),
@@ -264,7 +263,7 @@ function renderTrackRecord(track: readonly TrackPoint[]): string {
   return [
     "<h2>Estimated return</h2>",
     `<p>${summary}</p>`,
-    table(["Quarter", "Fund", "S&amp;P 500"], rows),
+    table(["Quarter", "Fund", "QQQ"], rows),
   ].join("");
 }
 

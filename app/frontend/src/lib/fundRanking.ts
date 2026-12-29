@@ -1,20 +1,26 @@
 /**
  * Leaderboard of the tracked funds over database/fund_performance.csv. A fund
  * missing quarters (no measurable book at a window's start) is ranked on the
- * quarters it has, against the S&P 500 over those same quarters, and marked
+ * quarters it has, against QQQ over those same quarters, and marked
  * partial: its excess compares, its raw return covers a shorter window.
  */
 
 import { previousQuarter, UNPRICED_LIMIT } from "./data/fundPerformance";
 import type { RawFundPerformanceRow } from "./data/types";
 
+/** Fewer quarters than a year annualise into noise. */
+const MIN_ANNUAL_QUARTERS = 4;
+
+/** Ten years: the shortest record the ranking page lists. */
+export const MIN_HISTORY_QUARTERS = 40;
+
 export interface RankedFund {
   fund: string;
   /** Compounded quarterly return over the window, as a fraction. */
   cumReturn: number;
-  /** cumReturn minus the S&P 500's over the fund's own quarters. */
+  /** cumReturn minus QQQ's over the fund's own quarters. */
   excess: number;
-  /** Quarters whose return beat the S&P 500's. */
+  /** Quarters whose return beat QQQ's. */
   beats: number;
   /** Quarters the fund was measured on. */
   total: number;
@@ -26,6 +32,10 @@ export interface RankedFund {
   /** Largest share of the starting book left unpriced in any quarter. */
   maxUnpriced: number;
   lowCoverage: boolean;
+  /** Compounded return per year of measured quarters; null under a year. */
+  cagr: number | null;
+  /** Annualised Sharpe ratio of quarterly returns over T-bills; null under a year. */
+  sharpe: number | null;
 }
 
 export interface FundRanking {
@@ -34,10 +44,19 @@ export interface FundRanking {
   /** The quarter whose 13F book the first return starts from; "" without data. */
   startQuarter: string;
   benchmarkReturn: number;
+  benchmarkCagr: number | null;
+  benchmarkSharpe: number | null;
   funds: RankedFund[];
 }
 
-export type RankingKey = "cumReturn" | "excess" | "beats" | "worstQuarter" | "consistency";
+export type RankingKey =
+  | "cumReturn"
+  | "excess"
+  | "beats"
+  | "worstQuarter"
+  | "consistency"
+  | "cagr"
+  | "sharpe";
 
 function toNumber(value: string): number | null {
   if (value.trim() === "") return null;
@@ -54,14 +73,31 @@ function sampleDeviation(values: readonly number[]): number {
   return Math.sqrt(squares / (values.length - 1));
 }
 
-/** Every fund ranked on the quarters present in the data, best cumulative return first. */
-export function rankFunds(raw: readonly RawFundPerformanceRow[]): FundRanking {
+function annualised(returns: readonly number[], riskFree: readonly number[]) {
+  if (returns.length < MIN_ANNUAL_QUARTERS) return { cagr: null, sharpe: null };
+  const excess = returns.map((r, i) => r - (riskFree[i] ?? 0));
+  const deviation = sampleDeviation(excess);
+  const mean = excess.reduce((s, v) => s + v, 0) / excess.length;
+  return {
+    cagr: (1 + compound(returns)) ** (4 / returns.length) - 1,
+    sharpe: deviation > 1e-12 ? (mean / deviation) * 2 : null,
+  };
+}
+
+/**
+ * Every fund with at least `minQuarters` measured quarters, ranked on the quarters
+ * present in the data, best cumulative return first.
+ */
+export function rankFunds(raw: readonly RawFundPerformanceRow[], minQuarters = 1): FundRanking {
   const quarters = [...new Set(raw.map((r) => r.quarter))].sort();
   const index = new Map<string, number>();
+  const bills = new Map<string, number>();
   const byFund = new Map<string, Map<string, RawFundPerformanceRow>>();
   for (const r of raw) {
     const benchmark = toNumber(r.benchmark_return);
     if (benchmark !== null && !index.has(r.quarter)) index.set(r.quarter, benchmark);
+    const bill = toNumber(r.riskfree_return);
+    if (bill !== null) bills.set(r.quarter, bill);
     const rows = byFund.get(r.fund) ?? new Map<string, RawFundPerformanceRow>();
     rows.set(r.quarter, r);
     byFund.set(r.fund, rows);
@@ -74,7 +110,7 @@ export function rankFunds(raw: readonly RawFundPerformanceRow[]): FundRanking {
       const value = toNumber(rows.get(q)?.fund_return ?? "");
       return value === null ? [] : [{ quarter: q, value }];
     });
-    if (measured.length === 0) continue;
+    if (measured.length < Math.max(1, minQuarters)) continue;
     const fundReturns = measured.map((m) => m.value);
     const ownIndex = measured.map((m) => index.get(m.quarter) ?? 0);
     const excessByQuarter = fundReturns.map((r, i) => r - (ownIndex[i] ?? 0));
@@ -95,13 +131,23 @@ export function rankFunds(raw: readonly RawFundPerformanceRow[]): FundRanking {
       consistency: deviation > 1e-12 ? meanExcess / deviation : null,
       maxUnpriced,
       lowCoverage: maxUnpriced > UNPRICED_LIMIT,
+      ...annualised(
+        fundReturns,
+        measured.map((m) => bills.get(m.quarter) ?? 0),
+      ),
     });
   }
 
+  const benchmarkAnnual = annualised(
+    indexReturns,
+    quarters.map((q) => bills.get(q) ?? 0),
+  );
   return {
     quarters,
     startQuarter: quarters[0] ? previousQuarter(quarters[0]) : "",
     benchmarkReturn: quarters.length ? compound(indexReturns) : 0,
+    benchmarkCagr: benchmarkAnnual.cagr,
+    benchmarkSharpe: benchmarkAnnual.sharpe,
     funds: sortRanking(funds, "cumReturn", "desc"),
   };
 }

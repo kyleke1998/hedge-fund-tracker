@@ -11,6 +11,7 @@ function row(over: Partial<RawFundPerformanceRow>): RawFundPerformanceRow {
     benchmark_return: "0.05",
     fund_cum_return: "0.1",
     benchmark_cum_return: "0.05",
+    riskfree_return: "0.01",
     unpriced_weight: "0",
     ...over,
   };
@@ -42,9 +43,9 @@ describe("parseFundPerformance", () => {
     );
   });
 
-  it("returns a fund series and an S&P 500 series over the same windows", () => {
+  it("returns a fund series and a QQQ series over the same windows", () => {
     const fund = perf?.series.find((s) => s.id === FUND_SERIES_ID);
-    const spy = perf?.series.find((s) => s.id === "SPY");
+    const spy = perf?.series.find((s) => s.id === "QQQ");
     expect(fund?.type).toBe("strategy");
     // Readers see this label in the legend and tooltip: no internal acronyms.
     expect(fund?.label).toBe("Fund");
@@ -66,13 +67,13 @@ describe("parseFundPerformance", () => {
       [row({ benchmark_return: "", benchmark_cum_return: "" })],
       "Alpha",
     );
-    expect(blank?.series.find((s) => s.id === "SPY")?.windows).toEqual([]);
+    expect(blank?.series.find((s) => s.id === "QQQ")?.windows).toEqual([]);
     expect(blank?.series.find((s) => s.id === FUND_SERIES_ID)?.excessPp).toBeNull();
   });
 
   it("flags quarters where too much of the book went unpriced", () => {
     const flagged = parseFundPerformance(
-      [row({}), row({ quarter: "2026Q2", unpriced_weight: "0.08" })],
+      [row({}), row({ quarter: "2026Q2", riskfree_return: "0.01", unpriced_weight: "0.08" })],
       "Alpha",
     );
     expect(flagged?.lowCoverage).toEqual(["2026Q2"]);

@@ -1,12 +1,12 @@
 /**
- * Per-fund quarterly Holding-Based Return vs the S&P 500
+ * Per-fund quarterly Holding-Based Return vs QQQ
  * (database/fund_performance.csv, computed offline by gen_fund_performance.py).
  */
 
 import { cachedFetch, fetchCSV } from "./fetch";
 import type { PerfSeries, PerfWindow, RawFundPerformanceRow } from "./types";
 
-/** Series id of the fund's own curve (the index keeps its "SPY" id). */
+/** Series id of the fund's own curve (the index is "QQQ"). */
 export const FUND_SERIES_ID = "fund";
 
 /** Above this unpriced share of the book a quarter's estimate is flagged. */
@@ -54,7 +54,7 @@ function series(
 }
 
 /**
- * The fund's curve and the S&P 500's over the same quarters, shaped for the
+ * The fund's curve and QQQ's over the same quarters, shaped for the
  * equity-curve chart; null when the fund has no measured quarter. Pure, so it is
  * unit-testable without a fetch.
  */
@@ -92,7 +92,7 @@ export function parseFundPerformance(
   }
 
   const fundSeries = series(FUND_SERIES_ID, "Fund", "strategy", fundWindows);
-  const indexSeries = series("SPY", "S&P 500", "benchmark", indexWindows);
+  const indexSeries = series("QQQ", "QQQ", "benchmark", indexWindows);
   const lastQuarter = fundWindows.at(-1)?.quarterOut;
   const indexAtEnd = indexWindows.find((w) => w.quarterOut === lastQuarter);
   fundSeries.excessPp = indexAtEnd ? (fundSeries.cumReturn - indexAtEnd.cumReturn) * 100 : null;
@@ -119,6 +119,7 @@ export function getFundPerformanceRows(): Promise<RawFundPerformanceRow[]> {
       "fund_cum_return",
       "benchmark_cum_return",
       "unpriced_weight",
+      "riskfree_return",
     ] satisfies readonly (keyof RawFundPerformanceRow)[]),
   );
 }

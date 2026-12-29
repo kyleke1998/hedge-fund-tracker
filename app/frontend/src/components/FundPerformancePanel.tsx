@@ -124,7 +124,7 @@ function QuarterTable({
           </div>
           <div role="row" className="grid" style={gridStyle}>
             <div role="rowheader" className={rowLabel}>
-              S&amp;P 500
+              QQQ
             </div>
             {fundWindows.map((w, i) => {
               const value = indexBy.get(w.quarterOut);
@@ -149,7 +149,7 @@ function QuarterTable({
                   aria-label={
                     gap === null
                       ? undefined
-                      : `${quarterLabel(w.quarterOut)}: ${gap >= 0 ? "beat" : "trailed"} the S&P 500 by ${Math.abs(gap).toFixed(1)} pp`
+                      : `${quarterLabel(w.quarterOut)}: ${gap >= 0 ? "beat" : "trailed"} QQQ by ${Math.abs(gap).toFixed(1)} pp`
                   }
                 >
                   {gap === null ? "—" : pp(gap)}
@@ -164,7 +164,7 @@ function QuarterTable({
 }
 
 /**
- * The fund's quarter-by-quarter track record against the S&P 500. It describes
+ * The fund's quarter-by-quarter track record against QQQ. It describes
  * the whole history, so it stays the same whichever quarter the page shows;
  * nothing renders for a fund without a measured quarter.
  */
@@ -184,8 +184,8 @@ export default function FundPerformancePanel({ fund }: { fund: string }) {
     <Panel title="Estimated return" titleId="fund-track-record">
       <p className="px-3 pb-3 text-xs leading-5 text-muted-foreground">
         Price-only return of the fund&apos;s top 100 US longs at each quarter start, since{" "}
-        {firstQuarter.replace("Q", " Q")}, vs the S&amp;P 500. Not its actual return (no trades,
-        fees, shorts, derivatives, cash). Not investment advice.
+        {firstQuarter.replace("Q", " Q")}, vs QQQ. Not its actual return (no trades, fees, shorts,
+        derivatives, cash). Not investment advice.
       </p>
       <StatGrid className="grid-cols-2 rounded-none border-x-0 sm:grid-cols-4">
         <Stat
@@ -193,7 +193,7 @@ export default function FundPerformancePanel({ fund }: { fund: string }) {
           value={pctFrac(fundSeries.cumReturn)}
           valueClassName={toneClass(fundSeries.cumReturn)}
         />
-        <Stat label="S&P 500" value={index && index.total > 0 ? pctFrac(index.cumReturn) : "—"} />
+        <Stat label="QQQ" value={index && index.total > 0 ? pctFrac(index.cumReturn) : "—"} />
         <Stat
           label="Excess"
           value={fundSeries.excessPp === null ? "—" : pp(fundSeries.excessPp)}

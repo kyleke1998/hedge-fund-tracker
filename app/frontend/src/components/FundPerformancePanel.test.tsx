@@ -41,6 +41,7 @@ const PERF = parseFundPerformance(
       fund_cum_return: "0.1",
       benchmark_cum_return: "0.05",
       unpriced_weight: "0",
+      riskfree_return: "0.01",
     },
     {
       fund: "Alpha",
@@ -50,13 +51,14 @@ const PERF = parseFundPerformance(
       fund_cum_return: "0.078",
       benchmark_cum_return: "0.061",
       unpriced_weight: "0.08",
+      riskfree_return: "0.01",
     },
   ],
   "Alpha",
 );
 
 describe("FundPerformancePanel", () => {
-  it("summarises the fund's cumulative return against the S&P 500", async () => {
+  it("summarises the fund's cumulative return against QQQ", async () => {
     getFundPerformance.mockResolvedValue(PERF);
     renderPanel();
 
@@ -93,7 +95,7 @@ describe("FundPerformancePanel", () => {
     const diff = rows[3].querySelectorAll('[role="cell"]');
     expect(diff[0].textContent).toBe("+5.0 pp");
     expect(diff[1].textContent).toBe("-3.0 pp");
-    expect(diff[1].getAttribute("aria-label")).toBe("2026 Q2: trailed the S&P 500 by 3.0 pp");
+    expect(diff[1].getAttribute("aria-label")).toBe("2026 Q2: trailed QQQ by 3.0 pp");
   });
 
   it("renders nothing for a fund without a measured quarter", async () => {

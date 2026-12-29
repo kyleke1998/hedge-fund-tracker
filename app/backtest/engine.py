@@ -39,7 +39,7 @@ class Benchmark:
     label: str
 
 
-BENCHMARKS: list[Benchmark] = [Benchmark("SPY", "S&P 500")]
+BENCHMARKS: list[Benchmark] = [Benchmark("QQQ", "QQQ")]
 
 
 def _constant_count(n: int) -> Callable[[str], int]:
@@ -181,7 +181,7 @@ def build_screen(
     Reconstruct a strategy's screen for a quarter as ticker -> weight.
 
     Selection follows the strategy spec; weights are each name's
-    ``Avg_Portfolio_Pct`` normalized to sum 1.0. Returns an empty dict when no
+    ``spec.weight_column`` normalized to sum 1.0. Returns an empty dict when no
     stock qualifies. `as_of` gates the universe to filings already public on
     that date; it is ignored when `analysis_fn` supplies the frame.
     """
@@ -191,7 +191,7 @@ def build_screen(
         df = df.assign(Smart_Score=score_core(df))
     selected = select_screen(df, spec, threshold=threshold, top_n=top_n)
     tickers = [str(t) for t in selected["Ticker"].tolist()]
-    weights = [float(w) for w in selected["Avg_Portfolio_Pct"].tolist()]
+    weights = [float(w) for w in selected[spec.weight_column].tolist()]
     total = sum(weights)
     if total <= 0:
         return {}
@@ -275,6 +275,7 @@ def run_backtest(
     benchmarks: list[Benchmark] = BENCHMARKS,
     fund_count_fn: Callable[[str], int] | None = None,
     top_n: int = DEFAULT_TOP_N,
+    riskfree_fn: Callable[[date, date], float | None] | None = None,
 ) -> list[dict]:
     """
     Backtest every strategy and benchmark over consecutive consolidated quarters.
@@ -311,6 +312,7 @@ def run_backtest(
             "quarter_out": quarter_out,
             "entry_date": entry.isoformat(),
             "exit_date": exit_date.isoformat(),
+            "riskfree_return": riskfree_fn(entry, exit_date) if riskfree_fn else None,
         }
 
         bench_ret: dict[str, float] = {}

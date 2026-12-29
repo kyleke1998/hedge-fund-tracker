@@ -72,6 +72,7 @@
     --chart-6: 80 95% 26%; /* #578103: muted 4.3, bg 4.62 */
     --chart-7: 140 85% 28%; /* #0b8433: muted 4.4, bg 4.81 */
     --chart-8: 46 100% 30%; /* #997300, Smart Score yellow: bg 4.6 */
+    --chart-9: 325 80% 42%; /* Median Portfolio pink: muted 5.25 */
   }
 
   /* Dark is the default look: an ink-indigo page, one step lighter panel,
@@ -142,6 +143,7 @@
     --chart-6: 80 55% 50%;
     --chart-7: 140 60% 44%;
     --chart-8: 50 100% 50%; /* #ffd500, Smart Score yellow */
+    --chart-9: 325 85% 70%; /* Median Portfolio pink: muted 6.28 */
   }
 }
 

@@ -1,5 +1,5 @@
 /**
- * Single source of truth (TypeScript side) for the seven cross-fund consensus
+ * Single source of truth (TypeScript side) for the eight cross-fund consensus
  * strategies surfaced in QuarterlyTrends and backtested on the /performance page.
  *
  * The canonical fields (id, label, metric, ascending, minHolders,
@@ -17,6 +17,7 @@ import {
   Gauge,
   Handshake,
   PieChart,
+  Scale,
   TrendingDown,
   TrendingUp,
   UserPlus,
@@ -34,6 +35,8 @@ export interface StrategyDef {
   icon: LucideIcon;
   /** AnalysisTable sort field (camelCase); constrained to numeric analysis fields. */
   sortKey: NumericStockKey;
+  /** Analysis field the screen is sized by; average portfolio weight when unset. */
+  weightKey?: NumericStockKey;
   /** Canonical ranking metric (lower_snake of the analysis column). */
   metric: string;
   ascending: boolean;
@@ -84,6 +87,22 @@ export const STRATEGY_DEFS: StrategyDef[] = [
     capped: false,
     topN: null,
     description: "Stocks ranked by average portfolio weight across all tracked funds.",
+  },
+  {
+    id: "median_portfolio",
+    tab: "medianportfolio",
+    label: "Median Portfolio",
+    icon: Scale,
+    sortKey: "medianPortfolioPct",
+    weightKey: "medianPortfolioPct",
+    metric: "median_portfolio_pct",
+    ascending: false,
+    minHolders: true,
+    excludeInfiniteDelta: false,
+    capped: false,
+    topN: null,
+    description:
+      "Stocks ranked and sized by the median weight among the funds that hold or just sold them, so one fund's outsized position does not set the weight.",
   },
   {
     id: "consensus",
@@ -186,6 +205,7 @@ const PERFORMANCE_ORDER = [
   "new_consensus",
   "big_bets",
   "avg_portfolio",
+  "median_portfolio",
   "increasing",
   "decreasing",
 ];

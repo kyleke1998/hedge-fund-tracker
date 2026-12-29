@@ -14,9 +14,9 @@ class StrategySpec:
 
     Mirrors a `/quarterly` tab: ``sort_column`` + ``ascending`` reproduce the
     tab's default ranking, and the filter flags reproduce its default filters.
-    Selection picks the screen; weighting always uses ``Avg_Portfolio_Pct``
-    (the universal conviction weight) so strategies differ only in *what* they
-    hold, not *how* it is weighted.
+    Selection picks the screen; weighting uses ``Avg_Portfolio_Pct`` (the common
+    conviction weight) so strategies differ in *what* they hold. Median Portfolio
+    is the exception: it is sized by the median, which is its whole point.
     """
 
     strategy_id: str
@@ -31,6 +31,8 @@ class StrategySpec:
     delta_sign: str | None = None
     # Min-holders threshold = ceil(funds / min_holders_divisor); only used when use_min_holders.
     min_holders_divisor: int = 10
+    # Column the selected names are sized by.
+    weight_column: str = "Avg_Portfolio_Pct"
 
 
 # Order matches the /quarterly tab order; ids are stable (used in CSV + UI).
@@ -40,6 +42,14 @@ STRATEGIES: list[StrategySpec] = [
     StrategySpec("smart_score", "Smart Score", "Smart_Score"),
     StrategySpec(
         "avg_portfolio", "Avg Portfolio", "Avg_Portfolio_Pct", use_min_holders=True, capped=False
+    ),
+    StrategySpec(
+        "median_portfolio",
+        "Median Portfolio",
+        "Median_Portfolio_Pct",
+        use_min_holders=True,
+        capped=False,
+        weight_column="Median_Portfolio_Pct",
     ),
     StrategySpec("consensus", "Consensus Buys", "Net_Buyers"),
     StrategySpec("new_consensus", "New Consensus", "New_Holder_Count"),
@@ -92,6 +102,7 @@ def strategy_definitions() -> list[dict]:
             "top_n": DEFAULT_TOP_N if s.capped else None,
             "delta_sign": s.delta_sign,
             "min_holders_divisor": s.min_holders_divisor,
+            "weight_metric": s.weight_column.lower(),
         }
         for s in STRATEGIES
     ]
@@ -105,8 +116,8 @@ def select_screen(
 
     Applies the strategy's min-holders / infinite-delta filters, ranks by its
     sort column, and caps to ``top_n`` rows (unless the spec is uncapped). The
-    returned frame is ordered best-first and retains ``Ticker`` and
-    ``Avg_Portfolio_Pct`` for downstream weighting.
+    returned frame is ordered best-first and retains ``Ticker`` and the spec's
+    ``weight_column`` for downstream weighting.
     """
     selected = df
     if spec.use_min_holders:

@@ -104,7 +104,7 @@ export const ABOUT_SECTIONS: AboutSection[] = [
         { text: "Avg Portfolio %", href: learnItem("what-is-avg-portfolio-pct") },
         ", and the ",
         { text: "strategy backtest", href: learnItem("how-strategy-performance-is-backtested") },
-        " shows how those screens would have performed against the S&P 500.",
+        " shows how those screens would have performed against QQQ.",
       ],
       [
         "A fund's estimated return is the price change of the US long positions it disclosed at the start of each quarter. It is not the fund's actual return: trading within the quarter, fees, shorts, derivatives and cash are invisible in the filings.",

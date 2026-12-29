@@ -118,6 +118,24 @@ INPUT = [
     },
 ]
 
+# DDD: one fund's outsized position, so the median and the mean differ.
+INPUT += [
+    {
+        "Fund": fund,
+        "Ticker": "DDD",
+        "Company": "Delta",
+        "Shares": 10,
+        "Delta_Shares": 0,
+        "Value": 100,
+        "Delta_Value": 0,
+        "Portfolio_Pct": weight,
+        "Portfolio_Pct_Rank": 20,
+        "Fund_Concentration_Ratio": 30.0,
+        "Shares_Delta_Pct": 0.0,
+    }
+    for fund, weight in (("FundX", 1.0), ("FundY", 2.0), ("FundZ", 12.0))
+]
+
 # Stock-level output columns compared across implementations, mapped to the
 # camelCase keys the TypeScript side produces.
 COLUMN_MAP = {
@@ -125,6 +143,7 @@ COLUMN_MAP = {
     "Total_Delta_Value": "totalDeltaValue",
     "Max_Portfolio_Pct": "maxPortfolioPct",
     "Avg_Portfolio_Pct": "avgPortfolioPct",
+    "Median_Portfolio_Pct": "medianPortfolioPct",
     "Buyer_Count": "buyerCount",
     "Seller_Count": "sellerCount",
     "Holder_Count": "holderCount",

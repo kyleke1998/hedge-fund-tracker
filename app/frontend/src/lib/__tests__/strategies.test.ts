@@ -27,6 +27,7 @@ const fixture = JSON.parse(
   top_n: number | null;
   delta_sign: string | null;
   min_holders_divisor: number;
+  weight_metric: string;
 }>;
 
 describe("STRATEGY_DEFS", () => {
@@ -42,6 +43,8 @@ describe("STRATEGY_DEFS", () => {
       top_n: d.topN,
       delta_sign: d.deltaSign ?? null,
       min_holders_divisor: d.minHoldersDivisor ?? 10,
+      weight_metric:
+        d.weightKey === "medianPortfolioPct" ? "median_portfolio_pct" : "avg_portfolio_pct",
     }));
     expect(canonical).toEqual(fixture);
   });

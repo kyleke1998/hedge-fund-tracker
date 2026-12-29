@@ -1,5 +1,5 @@
 """
-Per-fund quarterly Holding-Based Return (HBR) against the S&P 500.
+Per-fund quarterly Holding-Based Return (HBR) against QQQ.
 
 HBR weights the positions a fund held at the start of a quarter by their value
 and takes each one's price return over the quarter, so it measures what the
@@ -14,7 +14,7 @@ as-is by the static site, like ``performance.csv``.
 import csv
 import math
 from collections.abc import Callable, Iterable
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Protocol
 
@@ -39,6 +39,7 @@ CSV_FIELDS = [
     "fund_cum_return",
     "benchmark_cum_return",
     "unpriced_weight",
+    "riskfree_return",
 ]
 
 HoldingsFn = Callable[[str, str], pd.DataFrame]
@@ -46,6 +47,7 @@ FactorsFn = Callable[[str, str], dict[str, float]]
 MarketReturnFn = Callable[[str, date, date], float | None]
 BenchmarkReturnFn = Callable[[date, date], float | None]
 UniversePricesFn = Callable[[str], dict[str, float]]
+RiskFreeFn = Callable[[date, date], float | None]
 
 
 def quarter_end(quarter: str) -> date:
@@ -190,6 +192,7 @@ def build_fund_performance(
     closed_return_fn: MarketReturnFn,
     benchmark_return_fn: BenchmarkReturnFn,
     universe_prices_fn: UniversePricesFn | None = None,
+    riskfree_fn: RiskFreeFn | None = None,
 ) -> list[dict[str, object]]:
     """
     One row per fund and quarter for which the fund filed both that quarter and
@@ -198,6 +201,7 @@ def build_fund_performance(
     """
     ordered = sorted(set(quarters))
     benchmark: dict[str, float] = {}
+    riskfree: dict[str, float | None] = {}
     universe: dict[str, dict[str, float]] = {}
     rows: list[dict[str, object]] = []
     for fund in funds:
@@ -232,8 +236,12 @@ def build_fund_performance(
             if quarter not in benchmark:
                 bench = benchmark_return_fn(start, end)
                 if bench is None:
-                    raise ValueError(f"No S&P 500 return for {quarter}; refusing to publish")
+                    raise ValueError(f"No QQQ return for {quarter}; refusing to publish")
                 benchmark[quarter] = bench
+                if riskfree_fn is not None:
+                    riskfree[quarter] = riskfree_fn(start, end)
+                    if riskfree[quarter] is None:
+                        raise ValueError(f"No T-bill rate for {quarter}; refusing to publish")
             bench_return = benchmark[quarter]
             fund_cum = _compound(fund_cum, fund_return)
             bench_cum = _compound(bench_cum, bench_return)
@@ -246,6 +254,7 @@ def build_fund_performance(
                     "fund_cum_return": fund_cum,
                     "benchmark_cum_return": bench_cum,
                     "unpriced_weight": unpriced_weight(frame),
+                    "riskfree_return": riskfree.get(quarter),
                 }
             )
     return rows
@@ -327,6 +336,27 @@ def cached_market_return(cache: PriceSource | None = None) -> MarketReturnFn:
     return market_return
 
 
+def cached_riskfree_return(cache: PriceSource | None = None) -> RiskFreeFn:
+    """
+    A quarter's return on 3-month T-bills bought at its start: the ^IRX yield
+    in force then (the last positive print of the ten days before), over four.
+    """
+    if cache is None:
+        from app.backtest.price_cache import PriceCache
+
+        cache = PriceCache()
+    source = cache
+
+    def riskfree(start: date, end: date) -> float | None:
+        """
+        Quarterly T-bill return, or None when no yield is known.
+        """
+        level = source.last_in_range("^IRX", start - timedelta(days=10), start)
+        return None if level is None else level / 400
+
+    return riskfree
+
+
 def registry_split_factors() -> FactorsFn:
     """
     Split factors between two quarters from the committed split registry.
@@ -385,7 +415,8 @@ def rebuild_fund_performance(path: Path | str | None = None) -> str:
         holdings_fn=holdings_for,
         factors_fn=registry_split_factors(),
         closed_return_fn=market_return,
-        benchmark_return_fn=lambda start, end: market_return("SPY", start, end),
+        benchmark_return_fn=lambda start, end: market_return("QQQ", start, end),
+        riskfree_fn=cached_riskfree_return(),
         universe_prices_fn=tracked_universe_prices(holdings_for),
     )
     target = Path(path) if path is not None else _db._safe_db_join(FUND_PERFORMANCE_FILE)

@@ -31,18 +31,21 @@ ANALYSIS = {
                 "Ticker": "AAA",
                 "Holder_Count": 20,
                 "Avg_Portfolio_Pct": 10.0,
+                "Median_Portfolio_Pct": 10.0,
                 "Max_Portfolio_Pct": 40.0,
             },
             {
                 "Ticker": "BBB",
                 "Holder_Count": 16,
                 "Avg_Portfolio_Pct": 5.0,
+                "Median_Portfolio_Pct": 5.0,
                 "Max_Portfolio_Pct": 60.0,
             },
             {
                 "Ticker": "CCC",
                 "Holder_Count": 10,
                 "Avg_Portfolio_Pct": 8.0,
+                "Median_Portfolio_Pct": 8.0,
                 "Max_Portfolio_Pct": 90.0,
             },
         ]
@@ -53,12 +56,14 @@ ANALYSIS = {
                 "Ticker": "AAA",
                 "Holder_Count": 18,
                 "Avg_Portfolio_Pct": 6.0,
+                "Median_Portfolio_Pct": 6.0,
                 "Max_Portfolio_Pct": 30.0,
             },
             {
                 "Ticker": "DDD",
                 "Holder_Count": 15,
                 "Avg_Portfolio_Pct": 6.0,
+                "Median_Portfolio_Pct": 6.0,
                 "Max_Portfolio_Pct": 20.0,
             },
         ]
@@ -236,7 +241,12 @@ class TestRunBacktest(unittest.TestCase):
         After a window with no buyable names (no entry prices), re-entering is a
         full rebuy (turnover 1.0), never compared against a screen two windows back.
         """
-        row = {"Holder_Count": 20, "Avg_Portfolio_Pct": 5.0, "Max_Portfolio_Pct": 30.0}
+        row = {
+            "Holder_Count": 20,
+            "Avg_Portfolio_Pct": 5.0,
+            "Median_Portfolio_Pct": 5.0,
+            "Max_Portfolio_Pct": 30.0,
+        }
         analysis = {
             **ANALYSIS,
             "2025Q3": _analysis([{"Ticker": "EEE", **row}, {"Ticker": "FFF", **row}]),
@@ -267,6 +277,32 @@ class TestRunBacktest(unittest.TestCase):
         self.assertNotIn("2025Q2", strat)
         self.assertEqual(strat["2025Q1"]["turnover"], 0.0)
         self.assertEqual(strat["2025Q3"]["turnover"], 1.0)
+
+
+class TestMedianPortfolio(unittest.TestCase):
+    """
+    The Median Portfolio screen is sized by the median weight, not the mean.
+    """
+
+    def test_weights_by_median_not_mean(self):
+        """
+        One fund's outsized position lifts the mean only; a zero median weighs nothing.
+        """
+        frame = pd.DataFrame(
+            {
+                "Ticker": ["AAA", "BBB", "CCC"],
+                "Holder_Count": [20, 20, 20],
+                "Avg_Portfolio_Pct": [9.0, 3.0, 2.0],
+                "Median_Portfolio_Pct": [1.0, 3.0, 0.0],
+            }
+        )
+        screen = build_screen(
+            "2025Q1",
+            strategy_by_id("median_portfolio"),
+            threshold=15,
+            analysis_fn=lambda _quarter: frame,
+        )
+        self.assertEqual(screen, {"BBB": 0.75, "AAA": 0.25, "CCC": 0.0})
 
 
 if __name__ == "__main__":

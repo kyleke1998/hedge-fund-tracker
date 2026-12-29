@@ -18,6 +18,7 @@ function row(
     fund_cum_return: "",
     benchmark_cum_return: "",
     unpriced_weight: String(unpriced),
+    riskfree_return: "0.01",
   };
 }
 
@@ -81,6 +82,8 @@ describe("rankFunds", () => {
       quarters: [],
       startQuarter: "",
       benchmarkReturn: 0,
+      benchmarkCagr: null,
+      benchmarkSharpe: null,
       funds: [],
     });
   });
@@ -106,5 +109,25 @@ describe("sortRanking", () => {
     const flat = rankFunds([...fund("Flat", [0.2, 0.1, 0.2]), ...fund("Ok", [0.2, 0.1, 0.3])]);
     expect(sortRanking(flat.funds, "consistency", "desc").at(-1)?.fund).toBe("Flat");
     expect(sortRanking(flat.funds, "consistency", "asc").at(-1)?.fund).toBe("Flat");
+  });
+});
+
+describe("annualised figures", () => {
+  const year = ["2025Q1", "2025Q2", "2025Q3", "2025Q4"];
+  const rows = (returns: number[]) => returns.map((r, i) => row("A", year[i] ?? "", r, 0.02));
+
+  it("annualises the compounded return and takes Sharpe over the risk-free rate", () => {
+    const ranking = rankFunds(rows([0.05, 0.01, 0.05, 0.01]));
+    const [a] = ranking.funds;
+    expect(a?.cagr).toBeCloseTo((1.05 * 1.01) ** 2 - 1, 10);
+    // Excess over the 1% bill is 4,0,4,0%: mean 2%, sample deviation sqrt(16/3)%.
+    expect(a?.sharpe).toBeCloseTo((2 / Math.sqrt(16 / 3)) * 2, 10);
+    expect(ranking.benchmarkCagr).toBeCloseTo(1.02 ** 4 - 1, 10);
+  });
+
+  it("gives no annualised figure on less than a year of quarters", () => {
+    const [a] = rankFunds(rows([0.3, 0.1, 0.2])).funds;
+    expect(a?.cagr).toBeNull();
+    expect(a?.sharpe).toBeNull();
   });
 });

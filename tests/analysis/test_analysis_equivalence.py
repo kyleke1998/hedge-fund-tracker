@@ -30,6 +30,7 @@ _COLUMN_MAP = {
     "Total_Delta_Value": "totalDeltaValue",
     "Max_Portfolio_Pct": "maxPortfolioPct",
     "Avg_Portfolio_Pct": "avgPortfolioPct",
+    "Median_Portfolio_Pct": "medianPortfolioPct",
     "Buyer_Count": "buyerCount",
     "Seller_Count": "sellerCount",
     "Holder_Count": "holderCount",

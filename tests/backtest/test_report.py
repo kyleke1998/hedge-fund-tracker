@@ -17,6 +17,7 @@ def _full_analysis(rows: list[dict]) -> pd.DataFrame:
     cols = {
         "Holder_Count": 0,
         "Avg_Portfolio_Pct": 0.0,
+        "Median_Portfolio_Pct": 0.0,
         "Max_Portfolio_Pct": 0.0,
         "Net_Buyers": 0,
         "New_Holder_Count": 0,
@@ -87,6 +88,7 @@ class TestRebuild(unittest.TestCase):
                         "Ticker": "AAA",
                         "Holder_Count": 20,
                         "Avg_Portfolio_Pct": 10.0,
+                        "Median_Portfolio_Pct": 10.0,
                         "Max_Portfolio_Pct": 40.0,
                         "Net_Buyers": 8,
                         "New_Holder_Count": 2,
@@ -96,6 +98,7 @@ class TestRebuild(unittest.TestCase):
                         "Ticker": "BBB",
                         "Holder_Count": 16,
                         "Avg_Portfolio_Pct": 5.0,
+                        "Median_Portfolio_Pct": 5.0,
                         "Max_Portfolio_Pct": 20.0,
                         "Net_Buyers": 5,
                         "New_Holder_Count": 1,
@@ -129,7 +132,7 @@ class TestRebuild(unittest.TestCase):
         with self.path.open(newline="", encoding="utf-8") as handle:
             rows = list(csv.DictReader(handle))
         series = {(r["series_type"], r["series_id"]) for r in rows}
-        self.assertIn(("benchmark", "SPY"), series)
+        self.assertIn(("benchmark", "QQQ"), series)
         self.assertIn(("strategy", "avg_portfolio"), series)
         # avg_portfolio holds AAA+BBB -> conviction-weighted +16.667%
         avg = next(r for r in rows if r["series_id"] == "avg_portfolio")

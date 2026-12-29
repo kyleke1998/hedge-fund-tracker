@@ -81,7 +81,7 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         code: "SP",
         icon: LineChart,
         url: ROUTES.strategyPerformance,
-        blurb: "A descriptive backtest of the consensus screens against the S&P 500.",
+        blurb: "A descriptive backtest of the consensus screens against QQQ.",
       },
       {
         title: "Regime Signals",
@@ -103,7 +103,7 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         icon: Trophy,
         url: ROUTES.fundRanking,
         blurb:
-          "Estimated 13F-holdings returns, compared with the S&P 500 on each fund’s observed quarters.",
+          "Estimated 13F-holdings returns, compared with QQQ on each fund’s observed quarters.",
       },
       {
         title: "Stocks",

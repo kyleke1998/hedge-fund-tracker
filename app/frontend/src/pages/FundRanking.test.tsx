@@ -6,8 +6,16 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ResearchProvider } from "@/components/ResearchProvider";
 import type { HedgeFund, RawFundPerformanceRow } from "@/lib/data/types";
 
-function rows(fund: string, returns: number[], unpriced = 0): RawFundPerformanceRow[] {
-  return ["2025Q2", "2025Q3"].map((quarter, i) => ({
+const QUARTERS = Array.from({ length: 44 }, (_, i) => `${2020 + Math.floor(i / 4)}Q${(i % 4) + 1}`);
+
+/** A fund measured on the last `quarters` of eleven years, flat after the given returns. */
+function rows(
+  fund: string,
+  returns: number[],
+  unpriced = 0,
+  quarters = QUARTERS.length,
+): RawFundPerformanceRow[] {
+  return QUARTERS.slice(-quarters).map((quarter, i) => ({
     fund,
     quarter,
     fund_return: String(returns[i] ?? 0),
@@ -15,6 +23,7 @@ function rows(fund: string, returns: number[], unpriced = 0): RawFundPerformance
     fund_cum_return: "",
     benchmark_cum_return: "",
     unpriced_weight: String(unpriced),
+    riskfree_return: "0.01",
   }));
 }
 
@@ -33,7 +42,8 @@ vi.mock("@/lib/dataService", async (importOriginal) => ({
   getFundPerformanceRows: vi.fn<() => Promise<RawFundPerformanceRow[]>>(async () => [
     ...rows("Steady", [0.1, 0.1]),
     ...rows("Rocket", [0.9, -0.2], 0.3),
-    ...rows("Partial", [0.5]).slice(0, 1),
+    ...rows("Partial", [0.5], 0, 40),
+    ...rows("Newcomer", [2], 0, 39),
   ]),
 }));
 
@@ -73,6 +83,12 @@ describe("FundRanking page", () => {
     );
   });
 
+  it("leaves out funds with less than ten years of history", async () => {
+    renderPage();
+    await screen.findByRole("table", { name: /fund ranking/i });
+    expect(tableFunds()).not.toContain("Newcomer");
+  });
+
   it("re-sorts when a column header is pressed", async () => {
     renderPage();
     await screen.findByRole("table", { name: /fund ranking/i });
@@ -85,7 +101,7 @@ describe("FundRanking page", () => {
     await screen.findByRole("table", { name: /fund ranking/i });
     expect(tableFunds()).toContain("Partial");
     expect(
-      screen.getAllByRole("button", { name: /measured on 1 of 2 quarters/i }).length,
+      screen.getAllByRole("button", { name: /measured on 40 of 44 quarters/i }).length,
     ).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: /low price coverage/i }).length).toBeGreaterThan(
       0,

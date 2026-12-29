@@ -1,4 +1,4 @@
-import type { StockQuarterAnalysis } from "./dataService";
+import type { NumericStockKey, StockQuarterAnalysis } from "./dataService";
 import { sortAnalysisRows } from "./analysisSort";
 import { withSmartScores } from "./smartScore";
 import type { StrategyDef } from "./strategies";
@@ -16,8 +16,8 @@ export interface ScreenHolding {
 
 /**
  * Reconstruct a strategy's screen for one quarter, client-side, mirroring the
- * Python `select_screen` (filter → rank → top-N) and weighting by
- * Avg_Portfolio_Pct normalized to 1.0. Composition only — no prices/returns.
+ * Python `select_screen` (filter → rank → top-N) and weighting by the
+ * strategy's weight field (average portfolio weight unless it says otherwise). Composition only — no prices/returns.
  *
  * The selection PARAMETERS come from the shared `StrategyDef` (pinned to the
  * Python specs by the strategies guard test); only the small filter/sort
@@ -39,7 +39,7 @@ export function selectStrategyScreen(
 
   if (def.capped && def.topN != null) arr = arr.slice(0, def.topN);
 
-  return toScreenHoldings(arr);
+  return toScreenHoldings(arr, def.weightKey);
 }
 
 /**
@@ -52,13 +52,17 @@ export function selectSmartScoreScreen(rows: StockQuarterAnalysis[], topN = 30):
   return toScreenHoldings(ranked);
 }
 
-function toScreenHoldings(arr: StockQuarterAnalysis[]): ScreenHolding[] {
-  const total = arr.reduce((sum, r) => sum + (r.avgPortfolioPct || 0), 0);
+function toScreenHoldings(
+  arr: StockQuarterAnalysis[],
+  weightKey: NumericStockKey = "avgPortfolioPct",
+): ScreenHolding[] {
+  const weightOf = (r: StockQuarterAnalysis) => r[weightKey] || 0;
+  const total = arr.reduce((sum, r) => sum + weightOf(r), 0);
   if (total <= 0) return [];
   return arr.map((r) => ({
     ticker: r.ticker,
     company: r.company,
-    weight: (r.avgPortfolioPct || 0) / total,
+    weight: weightOf(r) / total,
     deltaPct: Number.isFinite(r.delta) ? r.delta : 0,
     isNew: !Number.isFinite(r.delta),
   }));

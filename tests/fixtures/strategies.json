@@ -9,7 +9,8 @@
     "capped": true,
     "top_n": 30,
     "delta_sign": null,
-    "min_holders_divisor": 10
+    "min_holders_divisor": 10,
+    "weight_metric": "avg_portfolio_pct"
   },
   {
     "id": "avg_portfolio",
@@ -21,7 +22,21 @@
     "capped": false,
     "top_n": null,
     "delta_sign": null,
-    "min_holders_divisor": 10
+    "min_holders_divisor": 10,
+    "weight_metric": "avg_portfolio_pct"
+  },
+  {
+    "id": "median_portfolio",
+    "label": "Median Portfolio",
+    "metric": "median_portfolio_pct",
+    "ascending": false,
+    "min_holders": true,
+    "exclude_infinite_delta": false,
+    "capped": false,
+    "top_n": null,
+    "delta_sign": null,
+    "min_holders_divisor": 10,
+    "weight_metric": "median_portfolio_pct"
   },
   {
     "id": "consensus",
@@ -33,7 +48,8 @@
     "capped": true,
     "top_n": 30,
     "delta_sign": null,
-    "min_holders_divisor": 10
+    "min_holders_divisor": 10,
+    "weight_metric": "avg_portfolio_pct"
   },
   {
     "id": "new_consensus",
@@ -45,7 +61,8 @@
     "capped": true,
     "top_n": 30,
     "delta_sign": null,
-    "min_holders_divisor": 10
+    "min_holders_divisor": 10,
+    "weight_metric": "avg_portfolio_pct"
   },
   {
     "id": "big_bets",
@@ -57,7 +74,8 @@
     "capped": true,
     "top_n": 30,
     "delta_sign": null,
-    "min_holders_divisor": 10
+    "min_holders_divisor": 10,
+    "weight_metric": "avg_portfolio_pct"
   },
   {
     "id": "increasing",
@@ -69,7 +87,8 @@
     "capped": true,
     "top_n": 30,
     "delta_sign": "positive",
-    "min_holders_divisor": 10
+    "min_holders_divisor": 10,
+    "weight_metric": "avg_portfolio_pct"
   },
   {
     "id": "decreasing",
@@ -81,6 +100,7 @@
     "capped": true,
     "top_n": 30,
     "delta_sign": "negative",
-    "min_holders_divisor": 10
+    "min_holders_divisor": 10,
+    "weight_metric": "avg_portfolio_pct"
   }
 ]

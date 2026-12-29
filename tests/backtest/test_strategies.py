@@ -12,17 +12,18 @@ def _frame() -> pd.DataFrame:
     """
     return pd.DataFrame(
         [
-            # Ticker  Holder Avg%  Max%  NetBuy NewHold Delta   Total_Delta_Value
-            ("AAA", 20, 10.0, 40.0, 8, 2, 30.0, 100.0),
-            ("BBB", 16, 5.0, 20.0, 12, 9, 5.0, 50.0),
-            ("CCC", 10, 8.0, 60.0, 1, 1, np.inf, 200.0),  # all-new -> infinite delta
-            ("DDD", 18, 3.0, 15.0, -4, 0, -25.0, -300.0),  # biggest dollar decrease
-            ("EEE", 14, 6.0, 25.0, 3, 1, -50.0, -50.0),  # smaller dollar decrease
+            # Ticker  Holder Avg%  Med%  Max%  NetBuy NewHold Delta   Total_Delta_Value
+            ("AAA", 20, 10.0, 10.0, 40.0, 8, 2, 30.0, 100.0),
+            ("BBB", 16, 5.0, 5.0, 20.0, 12, 9, 5.0, 50.0),
+            ("CCC", 10, 8.0, 8.0, 60.0, 1, 1, np.inf, 200.0),  # all-new -> infinite delta
+            ("DDD", 18, 3.0, 3.0, 15.0, -4, 0, -25.0, -300.0),  # biggest dollar decrease
+            ("EEE", 14, 6.0, 6.0, 25.0, 3, 1, -50.0, -50.0),  # smaller dollar decrease
         ],
         columns=[
             "Ticker",
             "Holder_Count",
             "Avg_Portfolio_Pct",
+            "Median_Portfolio_Pct",
             "Max_Portfolio_Pct",
             "Net_Buyers",
             "New_Holder_Count",

@@ -70,3 +70,28 @@ describe("parsePerformanceRows", () => {
     expect(spy.cumReturn).toBeCloseTo(0.155, 6);
   });
 });
+
+describe("annualised figures", () => {
+  const rows = (returns: number[]) =>
+    returns.map((r, i) =>
+      row({
+        quarter_out: `2025Q${i + 1}`,
+        window_return: String(r),
+        cum_return: String(returns.slice(0, i + 1).reduce((acc, v) => acc * (1 + v), 1) - 1),
+        riskfree_return: "0.01",
+      }),
+    );
+
+  it("annualises the cumulative return and takes Sharpe over the risk-free rate", () => {
+    const [series] = parsePerformanceRows(rows([0.05, 0.01, 0.05, 0.01])).series;
+    expect(series?.cagr).toBeCloseTo((1.05 * 1.01) ** 2 - 1, 10);
+    // Excess over the 1% bill is 4,0,4,0%: mean 2%, sample deviation sqrt(16/3)%.
+    expect(series?.sharpe).toBeCloseTo((2 / Math.sqrt(16 / 3)) * 2, 10);
+  });
+
+  it("gives no annualised figure on less than a year of windows", () => {
+    const [series] = parsePerformanceRows(rows([0.3, 0.1, 0.2])).series;
+    expect(series?.cagr).toBeNull();
+    expect(series?.sharpe).toBeNull();
+  });
+});

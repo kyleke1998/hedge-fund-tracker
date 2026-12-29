@@ -5,6 +5,9 @@
 import { cachedFetch, fetchCSV } from "./fetch";
 import type { PerfSeries, PerformanceData, RawPerformanceRow } from "./types";
 
+/** Fewer windows than a year annualise into noise. */
+const MIN_ANNUAL_WINDOWS = 4;
+
 /**
  * Sample standard deviation (Bessel-corrected); 0 with fewer than two values.
  */
@@ -19,14 +22,16 @@ function stdev(values: number[]): number {
  * Group long-format performance rows into per-series track records.
  *
  * Each series (strategy or benchmark) keeps its ordered windows; strategies
- * also get cumulative excess vs the S&P 500 (percentage points) and a count of
+ * also get cumulative excess vs the benchmark (percentage points) and a count of
  * windows that beat it. Kept pure (no fetch) so it is unit-testable.
  */
 export function parsePerformanceRows(raw: RawPerformanceRow[]): PerformanceData {
   const bySeries = new Map<string, PerfSeries>();
   const quarters: string[] = [];
+  const bills = new Map<string, number>();
   for (const r of raw) {
     if (!quarters.includes(r.quarter_out)) quarters.push(r.quarter_out);
+    bills.set(r.quarter_out, parseFloat(r.riskfree_return ?? "") || 0);
     let series = bySeries.get(r.series_id);
     if (!series) {
       series = {
@@ -52,14 +57,22 @@ export function parsePerformanceRows(raw: RawPerformanceRow[]): PerformanceData 
   }
 
   const series = [...bySeries.values()];
-  const spy = series.find((s) => s.id === "SPY");
-  const spyCum = spy?.windows.at(-1)?.cumReturn ?? 0;
+  const benchmark = series.find((s) => s.type === "benchmark");
+  const benchmarkCum = benchmark?.windows.at(-1)?.cumReturn ?? 0;
   for (const s of series) {
     s.total = s.windows.length;
     s.cumReturn = s.windows.at(-1)?.cumReturn ?? 0;
     s.volatility = stdev(s.windows.map((w) => w.windowReturn));
+    const annual = s.total >= MIN_ANNUAL_WINDOWS;
+    const overBills = s.windows.map((w) => w.windowReturn - (bills.get(w.quarterOut) ?? 0));
+    const deviation = stdev(overBills);
+    s.cagr = annual ? (1 + s.cumReturn) ** (4 / s.total) - 1 : null;
+    s.sharpe =
+      annual && deviation > 1e-12
+        ? (overBills.reduce((a, b) => a + b, 0) / s.total / deviation) * 2
+        : null;
     if (s.type === "strategy") {
-      s.excessPp = (s.cumReturn - spyCum) * 100;
+      s.excessPp = (s.cumReturn - benchmarkCum) * 100;
       s.beats = s.windows.filter((w) => (w.excessReturn ?? 0) > 0).length;
     }
   }
@@ -83,6 +96,7 @@ export async function getPerformance(): Promise<PerformanceData> {
       "window_return",
       "cum_return",
       "excess_return",
+      "riskfree_return",
     ] satisfies readonly (keyof RawPerformanceRow)[]);
     return parsePerformanceRows(raw);
   });

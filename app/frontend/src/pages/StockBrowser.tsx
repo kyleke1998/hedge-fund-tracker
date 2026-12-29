@@ -458,6 +458,7 @@ export default function StockBrowser() {
         totalDeltaValue: 0,
         maxPortfolioPct: 0,
         avgPortfolioPct: 0,
+        medianPortfolioPct: 0,
         buyerCount: 0,
         sellerCount: 0,
         holderCount: 0,

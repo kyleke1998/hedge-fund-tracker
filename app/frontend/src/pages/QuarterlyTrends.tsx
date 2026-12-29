@@ -432,7 +432,7 @@ interface TrackRecord {
 function QuestionCard({ strategy, track }: { strategy: StrategyDef; track: TrackRecord | null }) {
   const Icon = strategy.icon;
   const color = seriesColor(strategy.id);
-  const recordTitle = `See the ${strategy.label} screen's backtested track record vs the S&P 500`;
+  const recordTitle = `See the ${strategy.label} screen's backtested track record vs QQQ`;
   return (
     <div className="mt-3 grid gap-x-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:rounded-lg sm:border sm:border-border sm:bg-card sm:p-4">
       <div className="flex min-w-0 gap-3">
@@ -498,7 +498,7 @@ function QuestionCard({ strategy, track }: { strategy: StrategyDef; track: Track
           </span>
           {track.benchmarkReturn !== null && (
             <span className="block text-xs tabular-nums text-muted-foreground">
-              S&amp;P 500 {pctFrac(track.benchmarkReturn)}
+              QQQ {pctFrac(track.benchmarkReturn)}
             </span>
           )}
           <span className="mt-1.5 inline-flex items-center gap-1 text-xs text-primary-text group-hover:underline underline-offset-4">
@@ -721,7 +721,7 @@ export default function QuarterlyTrends() {
             <h2 id="question-heading" className="sr-only">
               Research question
             </h2>
-            {/* Keep all seven questions available without widening the page. */}
+            {/* Keep all eight questions available without widening the page. */}
             <div className="w-full min-w-0 overflow-x-auto">
               <TabsList
                 ref={strategyTabsRef}
@@ -1030,6 +1030,47 @@ export default function QuarterlyTrends() {
               {...tableDefaults("avgportfolio")}
               disableFilters={anyStarredFilter}
               columns={[
+                {
+                  key: "avgPortfolioPct",
+                  label: "Avg Ptf %",
+                  format: (v) => `${v.toFixed(2)}%`,
+                  tooltip: "Average portfolio weight across all holding funds.",
+                },
+                {
+                  key: "maxPortfolioPct",
+                  label: "Max Ptf %",
+                  format: (v) => `${v.toFixed(1)}%`,
+                  tooltip: "Highest portfolio weight allocated by any single fund.",
+                },
+                {
+                  key: "holderCount",
+                  label: "Holders",
+                  tooltip: "Total number of tracked funds holding this stock.",
+                },
+                {
+                  key: "delta",
+                  label: "Aggregate Δ %",
+                  deltaMode: "percent",
+                  tooltip:
+                    "Reconstructed position Δ $ / (total held value − position Δ $). Not aggregate share growth or investment return.",
+                },
+              ]}
+            />
+          </TabsContent>
+
+          <TabsContent value="medianportfolio" className="mt-3">
+            <AnalysisTable
+              data={data}
+              {...tableDefaults("medianportfolio")}
+              disableFilters={anyStarredFilter}
+              columns={[
+                {
+                  key: "medianPortfolioPct",
+                  label: "Median Ptf %",
+                  format: (v) => `${v.toFixed(2)}%`,
+                  tooltip:
+                    "Median weight among the funds that hold or just sold the stock; a sale counts as zero.",
+                },
                 {
                   key: "avgPortfolioPct",
                   label: "Avg Ptf %",

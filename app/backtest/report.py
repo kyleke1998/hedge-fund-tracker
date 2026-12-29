@@ -8,9 +8,11 @@ from pathlib import Path
 import pandas as pd
 
 import app.database as _db
+from app.analysis.fund_performance import cached_riskfree_return
 from app.backtest.engine import run_backtest
 from app.database import PERFORMANCE_FILE
 from app.utils.logger import get_logger
+from app.utils.pd import match_target_mode
 
 logger = get_logger(__name__)
 
@@ -29,6 +31,7 @@ CSV_FIELDS = [
     "cum_return",
     "excess_return",
     "turnover",
+    "riskfree_return",
 ]
 
 
@@ -55,6 +58,7 @@ def write_rows(rows: list[dict], path: Path | str) -> None:
             writer.writeheader()
             for row in rows:
                 writer.writerow({field: _round(row.get(field)) for field in CSV_FIELDS})
+        match_target_mode(tmp, target)
         tmp_path.replace(target)
     except BaseException:
         tmp_path.unlink(missing_ok=True)
@@ -82,6 +86,8 @@ def rebuild_strategy_performance(
         analysis_fn=analysis_fn,
         quarters=quarters,
         fund_count_fn=fund_count_fn,
+        # An injected price source means an offline run: no yield lookups either.
+        riskfree_fn=cached_riskfree_return() if price_fn is None else None,
     )
     target = Path(path) if path is not None else _db._safe_db_join(PERFORMANCE_FILE)
     write_rows(rows, target)

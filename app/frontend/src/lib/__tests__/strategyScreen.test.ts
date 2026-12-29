@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { selectStrategyScreen } from "../strategyScreen";
-import { STRATEGY_BY_TAB } from "../strategies";
+import { STRATEGY_BY_TAB, STRATEGY_DEFS } from "../strategies";
 import type { StockQuarterAnalysis } from "../dataService";
 
 const stock = (over: Partial<StockQuarterAnalysis>): StockQuarterAnalysis => ({
@@ -11,6 +11,7 @@ const stock = (over: Partial<StockQuarterAnalysis>): StockQuarterAnalysis => ({
   totalDeltaValue: 0,
   maxPortfolioPct: 0,
   avgPortfolioPct: 0,
+  medianPortfolioPct: 0,
   buyerCount: 0,
   sellerCount: 0,
   holderCount: 0,
@@ -56,5 +57,19 @@ describe("selectStrategyScreen", () => {
     expect(newp.deltaPct).toBe(0);
     expect(grow.isNew).toBe(false);
     expect(grow.deltaPct).toBe(30);
+  });
+
+  it("sizes the median screen by median weight, not mean", () => {
+    const rows = [
+      stock({ ticker: "AAA", holderCount: 20, avgPortfolioPct: 9, medianPortfolioPct: 1 }),
+      stock({ ticker: "BBB", holderCount: 20, avgPortfolioPct: 3, medianPortfolioPct: 3 }),
+      stock({ ticker: "CCC", holderCount: 20, avgPortfolioPct: 2, medianPortfolioPct: 0 }),
+    ];
+    const def = STRATEGY_DEFS.find((d) => d.id === "median_portfolio")!;
+    expect(selectStrategyScreen(rows, def, 15).map((h) => [h.ticker, h.weight])).toEqual([
+      ["BBB", 0.75],
+      ["AAA", 0.25],
+      ["CCC", 0],
+    ]);
   });
 });

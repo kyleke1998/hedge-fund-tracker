@@ -190,6 +190,7 @@ def _aggregate_stock_data(df_fund_quarter_with_flags: pd.DataFrame) -> pd.DataFr
         "Total_Delta_Value": ("Delta_Value", "sum"),
         "Max_Portfolio_Pct": ("Portfolio_Pct", "max"),
         "Avg_Portfolio_Pct": ("Portfolio_Pct", "mean"),
+        "Median_Portfolio_Pct": ("Portfolio_Pct", "median"),
         "Buyer_Count": ("is_buyer", "sum"),
         "Seller_Count": ("is_seller", "sum"),
         "Holder_Count": ("is_holder", "sum"),

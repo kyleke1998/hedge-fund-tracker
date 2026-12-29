@@ -74,6 +74,8 @@ export interface RawPerformanceRow {
   cum_return: string;
   excess_return: string;
   turnover: string;
+  /** T-bill return over the same window. */
+  riskfree_return?: string;
 }
 
 // ---------- Parsed domain types ----------
@@ -106,13 +108,15 @@ export interface RawFundPerformanceRow {
   fund_cum_return: string;
   benchmark_cum_return: string;
   unpriced_weight: string;
+  /** T-bill return over the same window. */
+  riskfree_return: string;
 }
 
 export interface PerfWindow {
   quarterOut: string;
   windowReturn: number;
   cumReturn: number;
-  /** Strategy return minus the anchor benchmark (S&P 500) this window; null for benchmark series. */
+  /** Strategy return minus the anchor benchmark (QQQ) this window; null for benchmark series. */
   excessReturn: number | null;
 }
 
@@ -125,11 +129,15 @@ export interface PerfSeries {
   cumReturn: number;
   /** Sample standard deviation of the per-window returns (quarterly σ). */
   volatility: number;
-  /** Cumulative excess vs the S&P 500 in percentage points (strategies only). */
+  /** Cumulative excess vs QQQ in percentage points (strategies only). */
   excessPp: number | null;
-  /** Windows whose return beat the S&P 500 (strategies only). */
+  /** Windows whose return beat QQQ (strategies only). */
   beats: number;
   total: number;
+  /** Compounded return per year; null under a year of windows. */
+  cagr?: number | null;
+  /** Annualised Sharpe ratio over T-bills; null under a year of windows. */
+  sharpe?: number | null;
 }
 
 export interface PerformanceData {
@@ -209,6 +217,7 @@ export interface StockQuarterAnalysis {
   totalDeltaValue: number;
   maxPortfolioPct: number;
   avgPortfolioPct: number;
+  medianPortfolioPct: number;
   buyerCount: number;
   sellerCount: number;
   holderCount: number;

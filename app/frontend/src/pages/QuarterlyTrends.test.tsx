@@ -33,6 +33,7 @@ vi.mock("@/hooks/useQuarterAnalysis", () => ({
         netBuyers: 5,
         newHolderCount: 3,
         avgPortfolioPct: 3,
+        medianPortfolioPct: 1,
         maxPortfolioPct: 7,
         delta: 20,
       }),
@@ -40,6 +41,7 @@ vi.mock("@/hooks/useQuarterAnalysis", () => ({
         netBuyers: 1,
         newHolderCount: 2,
         maxPortfolioPct: 10,
+        medianPortfolioPct: 4,
         totalDeltaValue: -100,
         delta: -10,
       }),
@@ -64,6 +66,7 @@ function stock(
     totalDeltaValue: 100,
     maxPortfolioPct: 5,
     avgPortfolioPct: 2,
+    medianPortfolioPct: 2,
     buyerCount: 5,
     sellerCount: 2,
     holderCount,
@@ -183,6 +186,7 @@ describe("Quarterly research context", { timeout: 15_000 }, () => {
     ["new", ["TSM", "STX", "AMZN"], "New Holders"],
     ["bigbets", ["STX", "TSM", "AMZN"], "Max Ptf %"],
     ["avgportfolio", ["TSM", "AMZN", "STX"], "Avg Ptf %"],
+    ["medianportfolio", ["STX", "AMZN", "TSM"], "Median Ptf %"],
     ["increasing", ["TSM", "AMZN"], "Aggregate Δ %"],
     ["decreasing", ["STX"], "Position Δ $"],
   ])(
@@ -190,7 +194,7 @@ describe("Quarterly research context", { timeout: 15_000 }, () => {
     async (tab, expected, metric) => {
       renderResearch(`${ROUTES.quarterly}?tab=${tab}`);
       const table = await screen.findByRole("table", { name: "Ranked stocks" });
-      expect(screen.getAllByRole("tab")).toHaveLength(7);
+      expect(screen.getAllByRole("tab")).toHaveLength(8);
       expect(tickers()).toEqual(expected);
       const strategy = STRATEGY_BY_TAB[tab];
       expect(screen.getByTitle(strategy.description).textContent).toBeTruthy();

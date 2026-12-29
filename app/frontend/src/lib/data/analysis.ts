@@ -41,6 +41,7 @@ export async function fetchQuarterAnalysis(
     Total_Delta_Value?: number | null;
     Max_Portfolio_Pct?: number | null;
     Avg_Portfolio_Pct?: number | null;
+    Median_Portfolio_Pct?: number | null;
     Buyer_Count?: number | null;
     Seller_Count?: number | null;
     Holder_Count?: number | null;
@@ -84,6 +85,7 @@ export async function fetchQuarterAnalysis(
       totalDeltaValue: r.Total_Delta_Value ?? 0,
       maxPortfolioPct: r.Max_Portfolio_Pct ?? 0,
       avgPortfolioPct: r.Avg_Portfolio_Pct ?? 0,
+      medianPortfolioPct: r.Median_Portfolio_Pct ?? 0,
       buyerCount: r.Buyer_Count ?? 0,
       sellerCount: r.Seller_Count ?? 0,
       holderCount: r.Holder_Count ?? 0,
@@ -97,6 +99,15 @@ export async function fetchQuarterAnalysis(
       delta: rebuildDelta(r),
     })),
   );
+}
+
+/** Middle value, the mean of the two middle ones for an even count (as pandas does). */
+function median(values: readonly number[]): number {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const upper = sorted[mid] ?? 0;
+  return sorted.length % 2 ? upper : ((sorted[mid - 1] ?? 0) + upper) / 2;
 }
 
 /**
@@ -131,6 +142,7 @@ export function aggregateStockLevel(holdings: FundTickerHolding[]): StockQuarter
   interface StockQuarterAccumulator extends StockQuarterAnalysis {
     _sumPct: number;
     _countPct: number;
+    _weights: number[];
     _sumConcentration: number;
     _sumDeltaPct: number;
     _countDeltaPct: number;
@@ -145,6 +157,7 @@ export function aggregateStockLevel(holdings: FundTickerHolding[]): StockQuarter
       existing.maxPortfolioPct = Math.max(existing.maxPortfolioPct, fth.portfolioPct);
       existing._sumPct += fth.portfolioPct;
       existing._countPct += 1;
+      existing._weights.push(fth.portfolioPct);
       existing._sumConcentration += fth.fundConcentrationRatio;
       existing.buyerCount += fth.isBuyer ? 1 : 0;
       existing.sellerCount += fth.isSeller ? 1 : 0;
@@ -165,6 +178,7 @@ export function aggregateStockLevel(holdings: FundTickerHolding[]): StockQuarter
         totalDeltaValue: fth.deltaValue,
         maxPortfolioPct: fth.portfolioPct,
         avgPortfolioPct: 0,
+        medianPortfolioPct: 0,
         buyerCount: fth.isBuyer ? 1 : 0,
         sellerCount: fth.isSeller ? 1 : 0,
         holderCount: fth.isHolder ? 1 : 0,
@@ -178,6 +192,7 @@ export function aggregateStockLevel(holdings: FundTickerHolding[]): StockQuarter
         delta: 0,
         _sumPct: fth.portfolioPct,
         _countPct: 1,
+        _weights: [fth.portfolioPct],
         _sumConcentration: fth.fundConcentrationRatio,
         _sumDeltaPct: isBuyerNotNew ? fth.sharesDeltaPct : 0,
         _countDeltaPct: isBuyerNotNew ? 1 : 0,
@@ -187,8 +202,10 @@ export function aggregateStockLevel(holdings: FundTickerHolding[]): StockQuarter
 
   const results: StockQuarterAnalysis[] = [];
   for (const acc of stockMap.values()) {
-    const { _sumPct, _countPct, _sumConcentration, _sumDeltaPct, _countDeltaPct, ...s } = acc;
+    const { _sumPct, _countPct, _weights, _sumConcentration, _sumDeltaPct, _countDeltaPct, ...s } =
+      acc;
     s.avgPortfolioPct = _countPct ? _sumPct / _countPct : 0;
+    s.medianPortfolioPct = median(_weights);
     s.netBuyers = s.buyerCount - s.sellerCount;
     s.buyerSellerRatio = s.sellerCount > 0 ? s.buyerCount / s.sellerCount : Infinity;
     s.ownershipDeltaAvg = _countDeltaPct ? _sumDeltaPct / _countDeltaPct : 0;

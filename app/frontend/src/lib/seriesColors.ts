@@ -34,6 +34,7 @@ export function tokenAlpha(
 export const SERIES_COLORS: Record<string, string> = {
   smart_score: "hsl(var(--chart-8))",
   avg_portfolio: CHART_PALETTE[0],
+  median_portfolio: "hsl(var(--chart-9))",
   consensus: CHART_PALETTE[3],
   new_consensus: CHART_PALETTE[4],
   big_bets: "hsl(var(--foreground))",
