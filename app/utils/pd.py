@@ -46,7 +46,7 @@ def escape_csv_text_rows(rows: list[dict]) -> list[dict]:
     ]
 
 
-def _match_target_mode(tmp: str, path: Path) -> None:
+def match_target_mode(tmp: str, path: Path) -> None:
     """
     Gives the temp file the target's permissions (0644 for a new file), since
     mkstemp creates it 0600 and os.replace would otherwise narrow the target.
@@ -90,7 +90,7 @@ def _atomic_write(filepath: str | Path, write: Callable[[TextIO], object], encod
     try:
         with os.fdopen(fd, "w", encoding=encoding, newline="") as f:
             write(f)
-        _match_target_mode(tmp, path)
+        match_target_mode(tmp, path)
         _replace_with_retry(tmp, path)
     except BaseException:
         with suppress(OSError):

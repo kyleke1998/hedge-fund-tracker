@@ -16,6 +16,7 @@ import pandas as pd
 import app.database as _db
 from app.database import REGIME_FILE
 from app.utils.logger import get_logger
+from app.utils.pd import match_target_mode
 
 logger = get_logger(__name__)
 
@@ -38,6 +39,7 @@ def write_regime_rows(rows: list[dict], path: Path | str | None = None) -> Path:
             writer.writeheader()
             for row in rows:
                 writer.writerow({field: row.get(field) for field in CSV_FIELDS})
+        match_target_mode(tmp, target)
         tmp_path.replace(target)
     except BaseException:
         tmp_path.unlink(missing_ok=True)
