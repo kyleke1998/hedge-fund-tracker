@@ -42,7 +42,7 @@ _filing_dates_thread_lock = threading.Lock()
 DB_FOLDER = str(Path(__file__).resolve().parents[2] / "database")
 # Oldest reporting period tracked by the database; fetch/regeneration tooling
 # skips filings referring to earlier quarters.
-MIN_REFERENCE_DATE = "2022-03-31"
+MIN_REFERENCE_DATE = "2018-03-31"
 HEDGE_FUNDS_FILE = "hedge_funds.csv"
 EXCLUDED_HEDGE_FUNDS_FILE = "excluded_hedge_funds.csv"
 LATEST_SCHEDULE_FILINGS_FILE = "non_quarterly.csv"
